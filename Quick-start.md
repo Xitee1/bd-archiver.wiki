@@ -1,0 +1,97 @@
+# Quick start
+
+[Install bd-archiver](Installation) first. The examples use `/data/photos` as
+source. Replace paths to match your system, keep the source unchanged during
+creation, and use a separate output directory for each create run.
+
+## One directly readable disc
+
+Insert a blank disc for capacity detection, then build an image:
+
+```bash
+bd-archive create -s /data/photos -n Photos -o /data/photos-disc
+```
+
+The preview shows source size, capacity and planned recovery. Confirm to start,
+or decline to adjust the options. Creation does not burn anything.
+The result is `/data/photos-disc/images/disc_0001.iso`.
+
+Check that image before burning:
+
+```bash
+bd-archive verify /data/photos-disc/images/disc_0001.iso
+```
+
+ISO verification uses udisks2 to mount the image. For a physical disc, verification
+can also be run after burning. Burn the image with:
+
+```bash
+bd-archive burn -i /data/photos-disc
+```
+
+Follow the insert-disc prompt. After writing, the drive ejects/reloads the disc
+and the tool verifies it. Close a tray manually if the drive cannot do so.
+
+The finished disc contains a `photos/` folder. Open or copy its files using your
+file manager. See [Raw data discs](Raw-data-discs) for capacity limits and repair.
+
+## An archive across several discs
+
+Choose DAR explicitly:
+
+```bash
+bd-archive create -m dar -s /data/photos -n Photos -o /data/photos-gen1
+```
+
+DAR defaults to zstd compression and 5% PAR2 recovery. Use `-c none` for an
+uncompressed archive, or `-c zstd -l 3` to choose a compression level explicitly.
+The initial disc-count preview assumes no size reduction unless you supply
+`--sample` or `--ratio`; actual compression still runs.
+
+After creation succeeds, test a restore without burning:
+
+```bash
+bd-archive extract -o /data/photos-test-restore -i /data/photos-gen1
+```
+
+Use a new, empty restore directory. This reads the generated images, checks their
+slices and restores the source directory's contents into the target. Inspect the
+restored files; [Verification](Verification) explains how to check recovery files
+as well. Budget space for all staged slices plus restored data.
+
+Then burn:
+
+```bash
+bd-archive burn -i /data/photos-gen1 -S 4
+```
+
+Keep the local `Photos-gen1-catalog.*.dar` files and their checksum sidecars for
+future [incrementals](Incrementals-and-packing). Each disc carries its own
+archive README.
+
+## Build without a drive
+
+Give `create` an explicit byte capacity instead of detecting a disc:
+
+```bash
+bd-archive create -m dar -s /data/photos -n Photos \
+  -o /data/photos-gen1 -b 25025314816
+```
+
+This byte count is an example for a particular 25 GB BD-R capacity, not a promise
+for every medium. Choose a capacity supported by the discs you will use.
+`burn` checks the inserted medium again. See [Storage and layout](Storage-and-layout).
+
+## Later: verify or restore a physical disc
+
+```bash
+# Verify the disc in the auto-detected drive.
+bd-archive verify
+
+# Restore a DAR archive; follow the disc collection prompts.
+bd-archive extract -o /data/photos-restored
+```
+
+After the first disc, extraction polls for subsequent discs. Press **e** while
+waiting when you have supplied all discs and generations you want restored.
+See [Restoring](Restoring) before working with incomplete or damaged sets.

@@ -1,0 +1,105 @@
+# Installation
+
+bd-archiver targets Linux and requires Python 3.11 or newer. It uses Linux
+optical-drive discovery, mount tools and external archive utilities.
+
+## Install system tools
+
+For all commands and ISO-based verification/restoration:
+
+```bash
+# Debian / Ubuntu
+sudo apt install dar par2 growisofs dvd+rw-tools genisoimage udisks2
+
+# Arch Linux
+sudo pacman -Syu dar par2cmdline dvd+rw-tools cdrtools udisks2
+```
+
+The executable names matter: ISO creation calls `mkisofs`, capacity detection
+calls `dvd+rw-mediainfo`, and ISO mounting calls `udisksctl`. If your distribution
+packages these differently, install packages providing those commands.
+`mount`, `umount` and `eject` must also be available for physical-disc operations.
+`lsof` is optional and improves diagnostics for a busy drive.
+
+### Minimal dependencies by operation
+
+| Operation | Required external commands |
+| --- | --- |
+| `create` / `create -m raw` | `mkisofs`; `par2` unless `-r 0`; `dvd+rw-mediainfo` unless `-b` is given |
+| `create -m dar` | `dar`, `mkisofs`, `dvd+rw-mediainfo`; `par2` unless `-r 0` |
+| DAR creation with `--pack-with` | The above plus `udisksctl` |
+| `burn` | `growisofs`, `dvd+rw-mediainfo`; post-burn verification also needs `par2` if the disc has PAR2 |
+| `verify` directory | `par2` only when PAR2 indices are present; SHA-512 verification runs in Python |
+| `verify` ISO | The above plus `udisksctl` |
+| `extract` | `dar`, `par2`; also `udisksctl` with `-i` |
+
+Two implementation details matter for minimal setups: DAR creation still checks
+for `dvd+rw-mediainfo` even with `-b`, and `extract` always checks for `par2`,
+even for an archive created with `-r 0`. `dar` is unnecessary for raw creation,
+burning and verification.
+
+`udisksctl` needs a running udisks2 service, D-Bus and permission under the host's
+Polkit policy. Having the binary installed alone is not sufficient in a minimal
+container or some headless sessions. See [Troubleshooting](Troubleshooting).
+
+## Install the Python command
+
+With [uv](https://docs.astral.sh/uv/getting-started/installation/) installed:
+
+```bash
+git clone https://github.com/Xitee1/bd-archiver.git
+cd bd-archiver
+uv tool install --editable .
+bd-archive --help
+```
+
+This creates an isolated Python environment and exposes `bd-archive` on your
+user PATH. It does not install the external system tools. If the command is
+missing, run `uv tool update-shell` and restart your shell.
+
+Keep the checkout in place: this is an editable installation, so source changes
+apply immediately. After updating the checkout, refresh dependencies with
+`uv tool upgrade bd-archive`. If you move it, reinstall:
+
+```bash
+uv tool install --force --editable /new/path/to/bd-archiver
+```
+
+Uninstall the command with `uv tool uninstall bd-archive`.
+For a project-local virtual environment, see [Development](Development).
+
+## Shell completion
+
+Add this to `~/.bashrc`, or to `~/.zshrc` after completion initialization:
+
+```bash
+eval "$("$(uv tool dir)/bd-archive/bin/register-python-argcomplete" bd-archive)"
+```
+
+For zsh, initialize completion first if your configuration does not already do so:
+
+```zsh
+autoload -U compinit
+compinit
+```
+
+For an activated project-local virtual environment, use:
+
+```bash
+eval "$(register-python-argcomplete bd-archive)"
+```
+
+Restart the shell. Completion covers commands, options and paths. The helper
+lives inside the tool environment; it need not be on your global PATH.
+
+## Drive selection
+
+Without `-D`, the tool looks for `/sys/block/sr*` devices. It uses the only drive,
+asks you to choose if there are several, and fails if none are found. An explicit
+device must exist and be a block device.
+
+Use `-D /dev/sr0` with `create`, `burn` and `extract`. For `verify`, the device is
+positional: `bd-archive verify /dev/sr0`. For creation without a drive, pass the
+writable capacity in bytes with `-b`.
+
+Next: [Quick start](Quick-start).

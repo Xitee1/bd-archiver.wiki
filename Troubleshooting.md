@@ -1,0 +1,110 @@
+# Troubleshooting
+
+Start with `bd-archive --version` and the relevant command's `--help`. Keep the
+full diagnostic output and command when reporting a problem, omitting private
+paths if necessary.
+
+## Command or dependency not found
+
+After a `uv tool` install, run `uv tool update-shell` and restart the shell if
+`bd-archive` is not on PATH. The Python environment does not contain the external
+system tools; install the missing executable's package. See [Installation](Installation)
+for the per-command table and the `par2`/`dvd+rw-mediainfo` exceptions.
+
+## No drive or no writable capacity
+
+Use an existing optical block device, such as `-D /dev/sr0`. `verify` takes the
+device as a positional target instead. If several drives exist, choose the one
+holding the disc. For creation without media or a drive, specify `-b BYTES`.
+An unreadable/blank disc cannot be verified as an archive.
+
+## Raw data does not fit
+
+All source files, recovery and filesystem metadata must fit on one disc. Reduce
+a fixed `-r`, choose larger media, or use `-m dar` to split the archive. Automatic
+recovery also needs room for at least one recovery block. `-r 0` deliberately
+removes repair capability; it does not remove checksums.
+
+A very large file count can hit the automatic PAR2 planner's 32,768 non-empty-file
+limit. A DAR archive reduces those files to slices for recovery purposes.
+
+## Raw creation rejects a path or reports source changes
+
+Use separate, non-overlapping source, output and workdir trees. Keep the source
+unchanged while hashing, generating recovery and building the ISO. Unsupported
+links, special files and line-break filenames are rejected. Metadata-like names
+are allowed inside the source folder, but the source folder's own name cannot
+collide with the disc-root metadata. See [Raw data discs](Raw-data-discs).
+
+## Output already contains disc images
+
+Creation refuses an output whose `images/` contains `disc_*.iso`. Use a new output
+directory so old and new sets cannot be mixed. Creation has no resume option;
+a partially completed run is not automatically a burnable complete set.
+
+## Disc is reported too large
+
+For multi-image sets, `burn` compares media capacity with the largest image and
+rejects more than 5% excess. Use the intended media class. `--skip-fit-check`
+overrides this but also disables the too-small check. Single-image sets permit
+unused space. See [Burning](Burning).
+
+## Drive is busy or locked
+
+Close applications using the drive, such as ripping or burning programs. The
+burn command offers a retry; optional `lsof` can identify holders of the optical
+or associated SCSI device. The program does not close other applications for you.
+
+## Mounting fails or the tray stays open
+
+After burning, eject/reload lets the kernel recognize the changed medium. Push
+a slim-drive tray in manually. Once loaded, the tool retries mounting before
+offering another prompt.
+
+ISO operations need udisks2, D-Bus and the required Polkit permission. Physical
+mounts first try `mount`, then `udisksctl` if available. Headless sessions and
+containers may not have a usable service or policy. Check the reported mount
+error; see [Docker](Docker) for container limits.
+
+## Verification returns 1
+
+Read the message: 1 can mean PAR2-repairable damage **or** an operational failure
+such as a missing dependency or failed mount. Standalone verification does not
+repair anything. A new burn must be OK; repairable damage does not pass the
+post-burn check. See [Verification](Verification).
+
+## Restore refuses the output directory
+
+Use an empty directory, or a previous restore of the same chain identified by
+`.bd-archive-extract`. Restore overwrites existing files. Do not add a marker to
+bypass this check for unrelated data. The chain name must match the supplied
+archive. Use a fresh directory to restore a different chain or historical state.
+
+## Restore seems to wait forever after a disc
+
+It is collecting an open-ended set. Insert another disc, or press **e** while
+waiting to begin extracting the collected generations. The initial disc and
+repair reinsertions use explicit prompts. See [Restoring](Restoring).
+
+## RAM or disk workdir fills
+
+All collected slices remain in staging until restoration finishes. Move the
+workflow to a sufficiently large dedicated workdir and rerun; the program does
+not fall back automatically from an explicit tmpfs path. Budget restored output
+space as well. See [Storage and layout](Storage-and-layout).
+
+## Old corruption report or damaged staged slice keeps reappearing
+
+A later clean extraction does not remove an earlier `corrupted-files.txt`.
+Existing staged slices are also reused, so replacing an ISO does not itself
+force a fresh copy. Compare the current run's diagnostics with the report's
+timestamp. A fresh output/workdir provides an independent retry without reusing
+old slices or reports.
+
+## Base catalog or packed archive conflicts
+
+`--base` must point to an existing catalog slice with the same name as `-n`.
+`--pack-with` must contain DAR data, leave room for a first slice, and not already
+contain this new name/generation. A changed chain name is a different archive;
+renaming files is not a substitute for an incremental. See
+[Incrementals and packing](Incrementals-and-packing).

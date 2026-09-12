@@ -1,0 +1,99 @@
+# CLI reference
+
+Use `bd-archive --version` to identify an installation. `bd-archive --help` lists
+commands; each command's `--help` describes its arguments.
+
+## create
+
+```text
+bd-archive create -s SOURCE -n NAME -o OUTPUT [options]
+```
+
+Builds images and shows a preview before confirmation. Raw mode is the default.
+
+| Option | Default | Meaning |
+| --- | --- | --- |
+| `-s`, `--source` | Required | Source directory, including subdirectories |
+| `-n`, `--name` | Required | Archive name; see rules below |
+| `-o`, `--output` | Required | Persistent output; ISOs go into `images/` |
+| `-m`, `--mode` | `raw` | `raw` or `dar` |
+| `-w`, `--workdir` | `<output>/.bd-archive-work/` | Dedicated temporary storage |
+| `-D`, `--device` | Auto-detect | Drive for capacity detection |
+| `-b`, `--bytes` | Detected from disc | Manual capacity in bytes; no drive needed |
+| `-r`, `--redundancy` | Raw: automatic; DAR: `5` | Fixed percentage `0`–`100`; `0` or `none` disables PAR2 |
+| `-y`, `--yes` | Off | Build after the preview without asking |
+| `-h`, `--help` | — | Show mode-grouped help |
+
+Names are 1–27 ASCII characters: start with a letter or digit, then use letters,
+digits, `.`, `_`, `+` or `-`. Names may not contain `-catalog` or end in
+`-gen<N>` with a numeric N. Spaces and umlauts are not accepted. Keep the same
+name throughout an incremental chain.
+
+### DAR options
+
+| Option | Default | Meaning |
+| --- | --- | --- |
+| `-c`, `--compression` | `zstd` | `zstd`, `lzma`, `lz4`, `gzip`, `bzip2`, `none` |
+| `-l`, `--level` | DAR's default (`9`) | Compression level forwarded to DAR; zstd 1–22, others 1–9; ignored with `-c none` |
+| `--base` | None | Previous catalog slice file for an incremental |
+| `--pack-with` | None | Unburned DAR ISO to include in the new disc 1 |
+| `--min-last-disc-fill` | `0` / off | Target fill percentage `0`–`100`; defer newest eligible files using the preview estimate |
+| `--ratio` | `1.0` | Estimated compressed output/input ratio |
+| `--sample` | None | Sample directory to compress for a measured ratio |
+
+`--ratio` and `--sample` are mutually exclusive. These options require `-m dar`,
+except that raw mode tolerates `-c none` and the disabled deferral value `0`.
+The old `--raw` flag is not supported. Existing DAR commands must specify
+`-m dar`, even if they already use DAR-specific options.
+
+See [Raw data discs](Raw-data-discs), [DAR archives](DAR-archives) and
+[Incrementals and packing](Incrementals-and-packing).
+
+## burn
+
+```text
+bd-archive burn -i OUTPUT [options]
+```
+
+| Option | Default | Meaning |
+| --- | --- | --- |
+| `-i`, `--input` | Required | Create output directory containing `images/disc_*.iso` |
+| `-D`, `--device` | Auto-detect | Burner device |
+| `-S`, `--speed` | Drive/tool maximum | Requested speed multiplier, such as `4` |
+| `--start` | `1` | First disc number to burn; must be within the image set |
+| `--no-verify` | Off | Skip post-burn verification |
+| `--skip-fit-check` | Off | Disable both too-small and oversized-media checks |
+
+`burn` has no `--workdir`. See [Burning](Burning) for resume and cancellation.
+
+## verify
+
+```text
+bd-archive verify [TARGET]
+```
+
+`TARGET` is a device, mounted/copied disc-root directory, or `.iso` file. Omit it
+to use the auto-detected drive. There is no `-D` option for this command.
+
+Integrity results are 0 = OK, 1 = REPAIRABLE, 2 = BROKEN. Operational failures
+can also return 1; invalid syntax can return 2. Read [Verification](Verification)
+for scope and scripting caveats. This command does not repair data.
+
+## extract
+
+```text
+bd-archive extract -o OUTPUT [-D DEVICE | -i PATH ...] [-w WORKDIR]
+```
+
+| Option | Default | Meaning |
+| --- | --- | --- |
+| `-o`, `--output` | Required | Empty directory or a previous restore of this chain |
+| `-D`, `--device` | Auto-detect if no `-i` | Optical drive |
+| `-i`, `--iso` | None | One or more ISO files or directories; alternative to `-D` |
+| `-w`, `--workdir` | `<output>/.bd-archive-work/` | Temporary storage for all collected slices |
+
+Restores DAR only. No `-n` is needed: chain identity comes from the archive
+filenames. There is no file-selection or generation-selection flag; provide
+the relevant discs/images. Detected unrepaired corruption returns 1 and produces
+`corrupted-files.txt` when the extraction loop completes.
+See [Restoring](Restoring).

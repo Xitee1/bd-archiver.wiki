@@ -1,0 +1,94 @@
+# Raw data discs
+
+Raw mode places the original source folder on one disc, with checksums and
+optional PAR2 recovery beside it. Files are directly readable, without DAR or
+an extraction step.
+
+```bash
+bd-archive create -s /data/media -n Media -o /data/media-disc
+```
+
+`-m raw` is optional because raw is the default. `-n` sets the archive name used
+in the label and README; the payload folder keeps the source directory's name,
+here `media`.
+
+## Choose recovery space
+
+| Setting | Result |
+| --- | --- |
+| Omit `-r` | Allocate remaining capacity to PAR2, allowing for filesystem/metadata overhead and a safety margin |
+| `-r 5` | Request recovery data at 5% of source data |
+| `-r 1` through `-r 100` | Request a fixed integer percentage |
+| `-r 0` or `-r none` | Write SHA-512 checksums, with no recovery files |
+
+Automatic recovery is allocated in whole blocks and bounded by PAR2 limits, so
+some space can remain unused. It can use less than 1% redundancy. If no recovery
+block fits, creation stops; reduce the source size, use larger media or explicitly
+disable recovery. The automatic planner accepts at most 32,768 non-empty files.
+
+PAR2 protects the contents of non-empty files. It does not protect empty files,
+directory structure or filesystem metadata. The SHA-512 manifest lists every
+source file, including hidden and empty files. See [Verification](Verification)
+for how the tool chooses between these checks.
+
+## What fits and what is supported
+
+The payload, checksums, recovery data and filesystem overhead must all fit on
+**one disc**. Creation checks the filesystem size after generating recovery and
+checks the completed ISO again. A source-change check must also pass before the
+image appears as `images/disc_0001.iso`.
+
+Regular files and directories, including hidden entries and empty directories,
+are supported. Links, special files, and names containing line breaks are
+rejected. With recovery enabled, at least one file must be non-empty.
+
+Keep the source and output/workdir trees separate: neither may contain the
+other. Keep the source unchanged until creation finishes. No extra payload copy
+is staged, but the final ISO contains the payload and needs its own storage.
+
+The source folder's name must not collide, ignoring case, with root metadata
+names such as `README.txt`, `checksums.sha512`, `recovery.par2`, recovery-volume
+names or `.bd-archive-raw-v2`. Those names are allowed *inside* the source folder.
+
+Compression, incrementals, packing, compression previews and deferral require
+`-m dar`. Raw mode accepts `-c none`, but rejects `--level` even with `-c none`.
+
+## Read, verify and repair
+
+Open the source folder from the mounted disc, or copy it with your file manager.
+This is a UDF + ISO9660/Rock Ridge data disc. Playback on standalone hardware
+depends on that player's data-disc and codec support.
+
+Verify the image or the mounted disc root:
+
+```bash
+bd-archive verify /data/media-disc/images/disc_0001.iso
+bd-archive verify /mnt/disc
+```
+
+For a manual check of every manifest entry, run from the disc root:
+
+```bash
+sha512sum -c checksums.sha512
+```
+
+To repair damage, copy the **whole disc**, including hidden metadata and recovery
+files, to a writable directory. Change into that copied disc root:
+
+```bash
+cd /data/media-disc-copy
+chmod -R u+rwX .  # Only if the copy retained read-only permissions.
+par2 repair -B. recovery.par2
+sha512sum -c checksums.sha512
+```
+
+Repair changes the writable copy; it cannot repair a read-only optical disc.
+Without recovery files, hashes can identify corruption but cannot reconstruct
+lost bytes.
+
+Older raw discs with root-level payload and `.bd-archive/` metadata remain
+supported. From their copied disc root, use
+`par2 repair -B. .bd-archive/recovery.par2` and
+`sha512sum -c .bd-archive/checksums.sha512`.
+
+Next: [Burning](Burning) · [On-disc layout](Storage-and-layout)
