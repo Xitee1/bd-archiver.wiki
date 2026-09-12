@@ -1,9 +1,38 @@
 # Installation
 
-bd-archiver targets Linux and requires Python 3.11 or newer. It uses Linux
-optical-drive discovery, mount tools and external archive utilities.
+Choose between a native Linux installation and the prebuilt Docker image.
 
-## Install system tools
+| Method | What you install on the host |
+| --- | --- |
+| [Native installation](#native-installation) | Python 3.11+, the Python package and external system tools |
+| [Docker](#docker) | Docker; the image already includes Python and the runtime tools |
+
+## Docker
+
+Download and check the prebuilt image from GitHub Container Registry:
+
+```bash
+docker pull ghcr.io/xitee1/bd-archiver:latest
+docker run --rm ghcr.io/xitee1/bd-archiver:latest --version
+docker run --rm ghcr.io/xitee1/bd-archiver:latest --help
+```
+
+Images are available for Linux AMD64 and ARM64. You do not need to install
+Python, DAR or PAR2 separately on the host to run them in the container.
+The image contains the latest published release, which can lag behind the
+source checkout.
+
+Continue with the [Docker guide](Docker) for source/output volume mounts,
+example commands and building from source. Physical-drive access and ISO
+mounting need additional host/container setup; those requirements are explained
+there. The native installation steps below are an alternative to Docker.
+
+## Native installation
+
+The native command targets Linux and requires Python 3.11 or newer. It uses
+Linux optical-drive discovery, mount tools and external archive utilities.
+
+### Install system tools
 
 For all commands and ISO-based verification/restoration:
 
@@ -21,7 +50,7 @@ packages these differently, install packages providing those commands.
 `mount`, `umount` and `eject` must also be available for physical-disc operations.
 `lsof` is optional and improves diagnostics for a busy drive.
 
-### Minimal dependencies by operation
+#### Minimal dependencies by operation
 
 | Operation | Required external commands |
 | --- | --- |
@@ -42,7 +71,7 @@ burning and verification.
 Polkit policy. Having the binary installed alone is not sufficient in a minimal
 container or some headless sessions. See [Troubleshooting](Troubleshooting).
 
-## Install the Python command
+### Install the Python command
 
 With [uv](https://docs.astral.sh/uv/getting-started/installation/) installed:
 
@@ -68,7 +97,7 @@ uv tool install --force --editable /new/path/to/bd-archiver
 Uninstall the command with `uv tool uninstall bd-archive`.
 For a project-local virtual environment, see [Development](Development).
 
-## Shell completion
+### Shell completion
 
 Add this to `~/.bashrc`, or to `~/.zshrc` after completion initialization:
 

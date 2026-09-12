@@ -4,6 +4,28 @@ The repository's Dockerfile includes the Python command and runtime tools.
 Image creation with a fixed capacity is the simplest container workflow;
 physical drives and ISO mounting need additional host integration.
 
+## Use the prebuilt image
+
+Download the published image; no source checkout or local Python installation
+is needed:
+
+```bash
+docker pull ghcr.io/xitee1/bd-archiver:latest
+docker run --rm ghcr.io/xitee1/bd-archiver:latest --version
+docker run --rm ghcr.io/xitee1/bd-archiver:latest --help
+```
+
+The release workflow publishes `linux/amd64` and `linux/arm64` images when
+`v*.*.*` tags are pushed. `latest` tracks the latest published release; it can
+lag behind the current checkout. Check `--version` and `--help` before assuming
+it supports the current source's options. See the
+[package page](https://github.com/Xitee1/bd-archiver/pkgs/container/bd-archiver)
+for version tags.
+
+The examples below use a locally built image named `bd-archiver:local`.
+To use the prebuilt release instead, replace that image name with
+`ghcr.io/xitee1/bd-archiver:latest`; the volume and device setup is the same.
+
 ## Build the current checkout
 
 To use the same code as your checkout:
@@ -16,12 +38,6 @@ docker run --rm bd-archiver:local --help
 The local build uses the version label `0.0.0+docker-local` unless
 `BD_ARCHIVE_VERSION` is supplied as a build argument. This does not change the
 code being built.
-
-The repository also has a workflow to publish release images to
-`ghcr.io/xitee1/bd-archiver` when `v*.*.*` tags are pushed, for `linux/amd64` and
-`linux/arm64`. A release image can lag behind the current checkout. Check the
-[package page](https://github.com/Xitee1/bd-archiver/pkgs/container/bd-archiver)
-and its `--version`/`--help` before assuming it supports current options.
 
 ## Build images without a drive
 
