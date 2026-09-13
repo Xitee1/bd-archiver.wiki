@@ -34,6 +34,22 @@ and repeated seeks on optical drives. This also applies to post-burn checks
 and verification of folders and ISO images. Files are processed individually;
 this does not guarantee strictly increasing physical sector order.
 
+During the PAR2 source-file scan, the progress line includes estimated average
+throughput and remaining scan time, for example:
+
+```text
+Scanning: 17.6%  |  34.2 MiB/s  |  ETA 19m08s
+```
+
+These estimates use PAR2's reported data size, aggregate scan percentage and
+elapsed source-scan time; they require no additional payload reads. The ETA
+covers the source scan, not recovery-packet loading or the entire verification
+command. Damaged/missing files or changing drive speed can affect accuracy.
+Estimates appear after measurable progress; separate extra-file scans retain
+PAR2's own output. This display also applies to post-burn PAR2 verification.
+Terminals update in place; redirected scan logs update at most every five
+seconds, plus completion. Repair output is unchanged.
+
 Without PAR2:
 
 - Raw discs use their SHA-512 manifest and require it to cover all payload files.
