@@ -34,21 +34,43 @@ for how the tool chooses between these checks.
 ## What fits and what is supported
 
 The payload, checksums, recovery data and filesystem overhead must all fit on
-**one disc**. Creation checks the filesystem size after generating recovery and
-checks the completed ISO again. A source-change check must also pass before the
-image appears as `images/disc_0001.iso`.
+**one disc**. Creation checks the exact filesystem size with `mkisofs -print-size`
+after recovery generation and after preparing the final folder. Source-change
+checks must pass before `discs/manifest.json` marks the set ready for burning.
+With `--iso`, the completed ISO is checked again before publication. Capacity
+checks include growisofs's zero padding to a full 32-KiB write block, for both
+output formats. Automatic recovery planning includes this rounding before its
+safety margin; no intermediate ISO is needed for these checks.
 
 Regular files and directories, including hidden entries and empty directories,
-are supported. Links, special files, and names containing line breaks are
-rejected. With recovery enabled, at least one file must be non-empty.
+are supported. Symbolic links, special files, and names containing line breaks
+are rejected. With recovery enabled, at least one file must be non-empty.
+
+Multiple hardlink names within the source tree are rejected during the initial
+scan, before sizing, checksums or recovery generation, for both folder and ISO
+output. The error lists the conflicting relative paths. A hardlink outside the
+source tree does not cause rejection. Independent copies, including reflinks,
+are allowed. Select just one hardlink name, or explicitly create independent
+copies if you intend to store the content multiple times on disc.
 
 Keep the source and output/workdir trees separate: neither may contain the
-other. Keep the source unchanged until creation finishes. No extra payload copy
-is staged, but the final ISO contains the payload and needs its own storage.
+other. Keep the source unchanged until creation finishes. Folder output prepares
+`discs/disc_0001/<source-name>/` using a reflink per file when supported, such as
+on the same Btrfs filesystem. Otherwise it copies the file normally, retaining
+progress reporting for large files. Reflinks share data blocks initially while
+copy-on-write keeps later changes to either file independent. File permissions
+and modification times are preserved in both cases.
+
+This is automatic and needs no extra option or tool. Each disc reports logical
+bytes reflinked, copied and moved; these are not physical SSD write counters.
+Permission, storage and I/O errors still abort creation. Checksums and PAR2
+still read the source, and recovery files still need to be generated. With
+`--iso`, the payload is written directly into the final image as before.
 
 The source folder's name must not collide, ignoring case, with root metadata
 names such as `README.txt`, `checksums.sha512`, `recovery.par2`, recovery-volume
-names or `.bd-archive-raw-v2`. Those names are allowed *inside* the source folder.
+names or the former marker name `.bd-archive-raw-v2` (reserved for compatibility).
+No marker file is created or required. Those names are allowed *inside* the source folder.
 
 Compression, incrementals, packing, compression previews and deferral require
 `-m dar`. Raw mode accepts `-c none`, but rejects `--level` even with `-c none`.
@@ -59,10 +81,10 @@ Open the source folder from the mounted disc, or copy it with your file manager.
 This is a UDF + ISO9660/Rock Ridge data disc. Playback on standalone hardware
 depends on that player's data-disc and codec support.
 
-Verify the image or the mounted disc root:
+Verify the prepared folder or the mounted disc root:
 
 ```bash
-bd-archive verify /data/media-disc/images/disc_0001.iso
+bd-archive verify /data/media-disc/discs/disc_0001
 bd-archive verify /mnt/disc
 ```
 

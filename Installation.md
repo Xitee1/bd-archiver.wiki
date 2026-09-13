@@ -44,7 +44,7 @@ sudo apt install dar par2 growisofs dvd+rw-tools genisoimage udisks2
 sudo pacman -Syu dar par2cmdline dvd+rw-tools cdrtools udisks2
 ```
 
-The executable names matter: ISO creation calls `mkisofs`, capacity detection
+The executable names matter: filesystem sizing/creation calls `mkisofs`, capacity detection
 calls `dvd+rw-mediainfo`, and ISO mounting calls `udisksctl`. If your distribution
 packages these differently, install packages providing those commands.
 `mount`, `umount` and `eject` must also be available for physical-disc operations.
@@ -56,11 +56,11 @@ packages these differently, install packages providing those commands.
 | --- | --- |
 | `create` / `create -m raw` | `mkisofs`; `par2` unless `-r 0`; `dvd+rw-mediainfo` unless `-b` is given |
 | `create -m dar` | `dar`, `mkisofs`, `dvd+rw-mediainfo`; `par2` unless `-r 0` |
-| DAR creation with `--pack-with` | The above plus `udisksctl` |
-| `burn` | `growisofs`, `dvd+rw-mediainfo`; post-burn verification also needs `par2` if the disc has PAR2 |
+| DAR creation with `--pack-with` | The above plus `udisksctl` only for ISO input; folders need no mounting tool |
+| `burn` | `growisofs`, `dvd+rw-mediainfo`; `mkisofs` for folder input; post-burn verification also needs `par2` if the disc has PAR2 |
 | `verify` directory | `par2` only when PAR2 indices are present; SHA-512 verification runs in Python |
 | `verify` ISO | The above plus `udisksctl` |
-| `extract` | `dar`, `par2`; also `udisksctl` with `-i` |
+| `extract` | `dar`, `par2`; also `udisksctl` when `-i` includes ISO files |
 
 Two implementation details matter for minimal setups: DAR creation still checks
 for `dvd+rw-mediainfo` even with `-b`, and `extract` always checks for `par2`,

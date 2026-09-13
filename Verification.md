@@ -7,21 +7,32 @@ payload. It supports raw and DAR layouts, including packed and legacy discs.
 # Disc in the auto-detected drive.
 bd-archive verify
 
-# A specific drive, mounted disc root, or ISO image.
+# A specific drive, mounted/prepared disc root, or optional ISO image.
 bd-archive verify /dev/sr0
 bd-archive verify /mnt/disc
+bd-archive verify /data/photos-gen1/discs/disc_0001
 bd-archive verify /data/photos-gen1/images/disc_0001.iso
 ```
 
-For a copied disc, pass the copied **disc root**, including hidden format markers
-and metadata. For an ISO, pass the image file; a create output directory is not
-expanded into its images by `verify`. That expansion belongs to `extract -i`.
+For a copied disc, pass the copied **disc root**, including checksums and
+recovery files. For an ISO, pass the image file; a create output directory is not
+expanded into its disc folders or images by `verify`. That expansion belongs to `extract -i`.
 
 ## How checks are selected
+
+Raw discs are recognized by `recovery.par2` or `checksums.sha512` at the disc
+root (or under `.bd-archive/` for legacy discs). No format marker is required.
+Root verification files take precedence over metadata-like names inside the
+source folder. Old marker files remain compatible but are no longer created.
 
 PAR2 is preferred when present. It checks the data described by its index and
 the recovery packets, without a second full SHA-512 read. A PAR2 failure does
 not fall back to SHA-512 to hide damaged recovery information.
+
+PAR2 verification hashes one file at a time (`-T1`) to avoid competing reads
+and repeated seeks on optical drives. This also applies to post-burn checks
+and verification of folders and ISO images. Files are processed individually;
+this does not guarantee strictly increasing physical sector order.
 
 Without PAR2:
 
@@ -67,9 +78,17 @@ failure also exit with **1**. Read the diagnostic output before treating code 1
 as proof that repair is possible. Ctrl+C/EOF cancellation through the top-level
 handler exits with 130; invalid CLI syntax uses argparse's exit code 2.
 
-## Check all images
+## Check all prepared discs
 
-This shell loop stops at the first non-OK result:
+For default folder output, this loop stops at the first non-OK result:
+
+```bash
+for disc in /data/photos-gen1/discs/disc_*/; do
+  bd-archive verify "$disc" || break
+done
+```
+
+For optional ISO output:
 
 ```bash
 for iso in /data/photos-gen1/images/disc_*.iso; do

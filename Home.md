@@ -1,8 +1,9 @@
 # bd-archiver documentation
 
 bd-archiver turns a directory into Blu-ray data discs. The command is
-`bd-archive`. Creation and burning are separate: first build the ISO images,
-then write those images to discs and check the result.
+`bd-archive`. Creation and burning are separate: prepare size-checked disc
+folders, then burn them and verify the result. Add `create --iso` to save ISO
+images instead. The raw/DAR archive format choice is independent of this output choice.
 
 ## Choose a format
 
@@ -25,7 +26,7 @@ standalone players must support data discs and the files' formats.
 ## Start here
 
 1. [Install the tools](Installation).
-2. Follow the [quick start](Quick-start) to build, check and burn an image.
+2. Follow the [quick start](Quick-start) to prepare, check and burn an archive.
 3. Read [Raw data discs](Raw-data-discs) or [DAR archives](DAR-archives) for your chosen format.
 4. Plan enough disk space using [Storage and layout](Storage-and-layout).
 
@@ -34,7 +35,7 @@ standalone players must support data discs and the files' formats.
 | Task | Guide |
 | --- | --- |
 | Add changed files to an existing DAR archive | [Incrementals and packing](Incrementals-and-packing) |
-| Burn images or resume a disc set | [Burning](Burning) |
+| Burn prepared folders/images or resume a disc set | [Burning](Burning) |
 | Check a disc, ISO or copied disc directory | [Verification](Verification) |
 | Restore DAR data, including damaged or incomplete sets | [Restoring](Restoring) |
 | Look up flags and defaults | [CLI reference](CLI-reference) |
@@ -44,6 +45,7 @@ standalone players must support data discs and the files' formats.
 
 ## A few terms
 
+- **Disc folder:** the files for one disc, prepared under `discs/disc_NNNN/`.
 - **ISO image:** the file that will be written to a disc.
 - **Slice:** one numbered piece of a DAR archive, sized for a disc together with its metadata and recovery data.
 - **Catalog:** DAR's index of an archive. An isolated catalog is saved separately for future incrementals and recovery; it does not contain the archived file contents.

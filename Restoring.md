@@ -5,11 +5,13 @@
 
 Choose an empty output directory and plan room for **all collected slices plus
 the restored data**. Slices accumulate until disc collection is complete.
+Input disc folders must be separate from both output and workdir; overlapping
+paths are rejected before creating output or staging files.
 
-## Restore from images
+## Restore from disc folders or images
 
 ```bash
-# All images from one create run.
+# All prepared discs from one create run.
 bd-archive extract -o /data/photos-restored -i /data/photos-gen1
 
 # A full archive and its next generation.
@@ -18,11 +20,15 @@ bd-archive extract -o /data/photos-restored \
 ```
 
 These are alternative examples; use a fresh target for an independent restore.
-`-i` accepts one or more image files or directories. A directory expands to
-sorted `disc_*.iso` files, falling back to its `images/` subdirectory. Duplicate
-image paths are removed. Supply `-i` once followed by all desired paths.
+`-i` / `--input` accepts individual DAR disc folders, ISO files, or create
+output directories. Sets expand to sorted `disc_NNNN/` folders under `discs/`,
+or `disc_*.iso` under `images/`. Both container directories can also be passed
+directly. Mixed folder/ISO sets in one directory are refused. Duplicate paths
+are removed. Supply `-i` once followed by all desired paths; `--iso` remains
+a compatible alias.
 
-Each image is mounted through udisks2. There are no disc-change prompts, though
+Folders are read directly; only ISO files are mounted through udisks2. There
+are no disc-change prompts, though
 a chain picker or incomplete-chain confirmation can still appear. `-i` and
 `-D` are mutually exclusive. The command requires `dar` and `par2` even for
 checksum-only archives, plus `udisksctl` for images.
@@ -59,10 +65,10 @@ the raw mode's extra source-folder wrapper.
 ## Damage and partial sets
 
 Staged slices are checked with SHA-512. On failure, the tool asks for the affected
-physical disc again, or remounts the ISO. It fetches that slice's PAR2 files and
+physical disc again, reopens the folder, or remounts the ISO. It fetches that slice's PAR2 files and
 attempts repair locally. An intact PAR2 result can be accepted even if the
 SHA-512 sidecar disagrees; an actual repair is checked again with SHA-512.
-The read-only disc/image is not modified.
+The source disc, folder or image is not modified; repair operates on staging.
 
 An invalid isolated catalog is discarded from staging. It can be collected
 again from a disc that carries a copy; current sets put it on disc 1 only. The

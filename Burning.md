@@ -1,15 +1,17 @@
 # Burning
 
-`burn` writes the ISO files from a successful `create` run and verifies each
-finished disc. It works for raw and DAR images.
+`burn` writes the prepared folders or ISO files from a successful `create`
+run and verifies each finished disc. It works for both raw and DAR archives.
 
 ```bash
 bd-archive burn -i /data/photos-gen1 -D /dev/sr0 -S 4
 ```
 
-`-i` is the **create output directory**, which contains `images/`. Do not pass
-an individual ISO or the `images/` directory itself. Images must retain their
-contiguous names `disc_0001.iso`, `disc_0002.iso`, and so on.
+`-i` is the **create output directory**, containing `discs/` or `images/`.
+Do not pass an individual folder/ISO or the container directory itself. Keep
+consecutive names `disc_0001`, `disc_0002`, etc. (or `.iso`) unchanged.
+Folder sets require `discs/manifest.json`; incomplete sets and output with both
+folders and ISOs are refused. Existing ISO sets need no manifest.
 
 `-D` is optional with drive auto-detection. `-S 4` requests a 4× speed; omitting
 it leaves speed selection to the drive/tool. Actual speed depends on hardware
@@ -18,8 +20,13 @@ and media.
 ## What happens for each disc
 
 1. Insert the requested blank disc and confirm the prompt.
-2. The tool compares its detected capacity with the image size.
-3. `growisofs` writes the existing ISO bytes to the disc.
+2. For folders, `mkisofs -print-size` recomputes the exact filesystem size and
+   file metadata is checked against the creation manifest. The detected media
+   capacity is compared with the required write size: the measured filesystem
+   size or existing ISO file size rounded up to a multiple of 32,768 bytes.
+3. For folders, `growisofs` runs mkisofs with the same filesystem options and
+   writes the stream directly to the disc. For ISOs it copies existing bytes.
+   No intermediate ISO is written when burning folders.
 4. The tray ejects; the tool attempts to close it and waits for the disc to return.
 5. The disc is mounted and verified. Only an **OK** result completes this step.
 6. The verified disc is ejected and the next one is requested.
@@ -30,14 +37,27 @@ has no hard timeout. Once the disc is ready, mounting is retried for up to
 
 ## Capacity checks
 
-A medium smaller than the current ISO is rejected. For sets with more than one
-image, a medium more than 5% larger than the set's largest image is also rejected
-to avoid wasting a larger media class. A partly filled last image still uses the
-largest image as its comparison point.
+growisofs fills the last write block with zero bytes, for both folders and
+ISOs. The capacity gate includes this padding: required bytes are
+`((image_bytes + 32767) // 32768) * 32768`. An image already aligned to 32 KiB
+needs no extra block. For example, 34,816 image bytes require 65,536 writable
+bytes; 65,535 available bytes are refused before burning.
+
+For sets with more than one image, a medium more than 5% larger than the set's
+largest padded write size is also rejected to avoid wasting a larger media
+class. A partly filled last image still uses the largest image as its comparison
+point.
 
 Single-image sets allow unused capacity. `--skip-fit-check` disables **both**
-checks. If capacity cannot be detected, the current code warns and proceeds
-without a fit check, so do not treat the check as a guarantee in that case.
+checks. If capacity cannot be detected, folder burning stops unless you
+explicitly use `--skip-fit-check`. The legacy ISO path still warns and proceeds
+without a fit check in that case.
+
+Keep folders unchanged until burning finishes. The manifest guards file paths,
+sizes, permissions and mtimes; it is not a content hash and cannot detect every
+form of corruption or prevent concurrent writes. `verify` checks integrity.
+Size is recalculated with the currently installed mkisofs, so its current
+overhead is checked even if the tool changed since creation.
 
 Use blank, unformatted BD-R media for the intended capacity model. The burner
 passes `-use-the-force-luke=spare=none`; sizing assumes it will not reserve a new
@@ -52,8 +72,8 @@ After three discs have finished successfully, continue with disc 4:
 bd-archive burn -i /data/photos-gen1 --start 4
 ```
 
-`--start` counts images starting at 1. It is not an automatic burn-history lookup.
-Keep the complete image set in place so numbering and capacity-class detection
+`--start` counts prepared discs starting at 1. It is not an automatic burn-history lookup.
+Keep the complete folder/image set in place so numbering and capacity-class detection
 remain consistent. The tool prints resume hints when interrupted.
 
 For a planned break, let the current disc finish burning and verifying, then
@@ -74,7 +94,7 @@ are present, or uses Python SHA-512 when they are absent.
 
 ## After burning
 
-Keep images until burning and verification are complete and you have checked
+Keep prepared folders/images until burning and verification are complete and you have checked
 your restore workflow. Keep DAR catalogs and checksum sidecars in your regular
 backup for future incrementals.
 

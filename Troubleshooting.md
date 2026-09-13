@@ -31,16 +31,37 @@ limit. A DAR archive reduces those files to slices for recovery purposes.
 ## Raw creation rejects a path or reports source changes
 
 Use separate, non-overlapping source, output and workdir trees. Keep the source
-unchanged while hashing, generating recovery and building the ISO. Unsupported
+unchanged while hashing, generating recovery and preparing the folder/ISO. Unsupported
 links, special files and line-break filenames are rejected. Metadata-like names
 are allowed inside the source folder, but the source folder's own name cannot
 collide with the disc-root metadata. See [Raw data discs](Raw-data-discs).
 
-## Output already contains disc images
+## Hardlinks within the selected source
 
-Creation refuses an output whose `images/` contains `disc_*.iso`. Use a new output
-directory so old and new sets cannot be mixed. Creation has no resume option;
-a partially completed run is not automatically a burnable complete set.
+Creation stops when multiple selected regular-file names refer to the same inode
+on the same filesystem. The error lists conflicting relative paths. This applies
+to raw and DAR creation, with either folder or ISO output. External hardlinks do
+not count, and neither do paths explicitly deferred by DAR auto-deferral.
+
+Select a source containing only one of the linked names, or explicitly prepare
+independent copies if duplicate content on disc is intentional. Reflink copies
+are independent files and remain allowed. The program does not alter your source
+or silently convert hardlinks.
+
+## Output already contains discs or images
+
+Creation refuses an output with a non-empty `discs/` or existing
+`images/disc_*.iso`. Use a fresh output so old and new sets cannot be mixed.
+Creation has no resume option. A folder set without a valid `discs/manifest.json`
+is incomplete and cannot be burned automatically.
+
+## Prepared disc folder changed
+
+Keep the complete output together, preserving file names, permissions and mtimes
+when copying it. `burn` rejects added, removed, resized or retimestamped files,
+as well as links and special entries. Recreate changed sets in a fresh output.
+These metadata checks do not detect every form of corruption; use `verify`
+for integrity checks. Keep prepared files unchanged throughout burning.
 
 ## Disc is reported too large
 

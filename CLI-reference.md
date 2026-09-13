@@ -9,13 +9,14 @@ commands; each command's `--help` describes its arguments.
 bd-archive create -s SOURCE -n NAME -o OUTPUT [options]
 ```
 
-Builds images and shows a preview before confirmation. Raw mode is the default.
+Prepares disc folders and shows a preview before confirmation. Raw mode is the default.
 
 | Option | Default | Meaning |
 | --- | --- | --- |
 | `-s`, `--source` | Required | Source directory, including subdirectories |
 | `-n`, `--name` | Required | Archive name; see rules below |
-| `-o`, `--output` | Required | Persistent output; ISOs go into `images/` |
+| `-o`, `--output` | Required | Persistent output; disc folders go into `discs/` |
+| `--iso` | Off | Write ISO images under `images/` instead of disc folders |
 | `-m`, `--mode` | `raw` | `raw` or `dar` |
 | `-w`, `--workdir` | `<output>/.bd-archive-work/` | Dedicated temporary storage |
 | `-D`, `--device` | Auto-detect | Drive for capacity detection |
@@ -29,6 +30,11 @@ digits, `.`, `_`, `+` or `-`. Names may not contain `-catalog` or end in
 `-gen<N>` with a numeric N. Spaces and umlauts are not accepted. Keep the same
 name throughout an incremental chain.
 
+Both modes reject multiple hardlink names within the selected source tree,
+including with `--iso`. The check uses filesystem and inode identity, not file
+content or the total link count. Links outside the source are irrelevant;
+independent copies and reflinks are allowed. DAR auto-deferred paths do not count.
+
 ### DAR options
 
 | Option | Default | Meaning |
@@ -36,7 +42,7 @@ name throughout an incremental chain.
 | `-c`, `--compression` | `zstd` | `zstd`, `lzma`, `lz4`, `gzip`, `bzip2`, `none` |
 | `-l`, `--level` | DAR's default (`9`) | Compression level forwarded to DAR; zstd 1–22, others 1–9; ignored with `-c none` |
 | `--base` | None | Previous catalog slice file for an incremental |
-| `--pack-with` | None | Unburned DAR ISO to include in the new disc 1 |
+| `--pack-with` | None | Unburned DAR ISO or individual disc folder to include in the new disc 1 |
 | `--min-last-disc-fill` | `0` / off | Target fill percentage `0`–`100`; defer newest eligible files using the preview estimate |
 | `--ratio` | `1.0` | Estimated compressed output/input ratio |
 | `--sample` | None | Sample directory to compress for a measured ratio |
@@ -57,10 +63,10 @@ bd-archive burn -i OUTPUT [options]
 
 | Option | Default | Meaning |
 | --- | --- | --- |
-| `-i`, `--input` | Required | Create output directory containing `images/disc_*.iso` |
+| `-i`, `--input` | Required | Create output directory containing `discs/` or `images/disc_*.iso` |
 | `-D`, `--device` | Auto-detect | Burner device |
 | `-S`, `--speed` | Drive/tool maximum | Requested speed multiplier, such as `4` |
-| `--start` | `1` | First disc number to burn; must be within the image set |
+| `--start` | `1` | First disc number to burn; must be within the disc set |
 | `--no-verify` | Off | Skip post-burn verification |
 | `--skip-fit-check` | Off | Disable both too-small and oversized-media checks |
 
@@ -89,7 +95,7 @@ bd-archive extract -o OUTPUT [-D DEVICE | -i PATH ...] [-w WORKDIR]
 | --- | --- | --- |
 | `-o`, `--output` | Required | Empty directory or a previous restore of this chain |
 | `-D`, `--device` | Auto-detect if no `-i` | Optical drive |
-| `-i`, `--iso` | None | One or more ISO files or directories; alternative to `-D` |
+| `-i`, `--input`, `--iso` | None | Disc folders, ISO files or create output directories; alternative to `-D` |
 | `-w`, `--workdir` | `<output>/.bd-archive-work/` | Temporary storage for all collected slices |
 
 Restores DAR only. No `-n` is needed: chain identity comes from the archive

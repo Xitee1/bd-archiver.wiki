@@ -47,9 +47,37 @@ The dependency direction is `commands → archive → tools → shell`.
 new slice data may still be in the operating system's page cache.
 
 Raw creation inventories the source and checks stat signatures after hashing,
-recovery generation and image creation. It publishes the ISO filename used by
-`burn` only after validation. DAR creates all slices first, then packages and
-removes their intermediates one disc at a time.
+recovery generation and folder/ISO creation. DAR creates all slices first, then
+moves generated files into disc folders on the same filesystem; cross-filesystem
+workdirs require copies. Non-moved files (including raw payload and packed files)
+try `tools/reflink.py` first. Its `FICLONE` wrapper publishes a temporary file only
+after cloning and metadata preservation succeed. Unsupported-operation errors
+fall back to `copy_with_progress`; storage, permission and I/O failures propagate.
+Per-disc counters report logical bytes cloned, copied and moved. `--iso` retains
+the image assembly path; extraction's staging copy is unchanged.
+
+`archive/disc_folder.py` handles folder preparation, exact mkisofs sizing and
+the off-disc version-1 manifest. A complete manifest makes the set burnable;
+missing/invalid manifests and changed file metadata are rejected.
+`archive/sizing.py:disc_write_bytes` converts filesystem/image lengths to full
+32-KiB growisofs write blocks. Creation and burn capacity gates, raw recovery
+planning and the burn media-class comparison use this padded length. The
+manifest keeps the unpadded image length. Boundary tests exercise both burn
+inputs, final raw/DAR ISO gates, folder preparation and recovery planning,
+including exact fits and failures caused only by the final partial block.
+`tools/mkisofs.py` shares filesystem arguments between sizing and growisofs,
+which pins its MKISOFS backend to the executable used for sizing. Integration
+tests compare computed sizes to actual ISO bytes and restore multi-disc and
+packed archives; burn-device operations are mocked. Reflink tests cover fallback,
+metadata preservation, cancellation and fatal errors. Real clone tests create
+small temporary fixtures on the project's filesystem and verify independence
+after edits to the source and clone. Those tests skip when reflinks are unsupported.
+
+`archive/hardlinks.py` tracks regular-file paths by `(st_dev, st_ino)` in the
+raw and DAR source scans. Creation rejects repeated identities among selected
+paths; DAR checks after auto-deferral when enabled. Tests cover external links,
+independent copies/reflinks, empty files, filesystem identity, exclusion handling
+and rejection before archive or recovery generation in both output formats.
 
 `archive.verify.verify_disc` is shared by standalone verification and the
 post-burn check. `extract` stages and verifies slices itself, fetching PAR2 only
@@ -82,8 +110,8 @@ and links to this wiki. Put workflows here, and update the CLI reference when
 `build_parser()` or command validation changes. Wiki pages use extensionless
 relative links and `_Sidebar.md` for navigation.
 
-This documentation was checked on **2026-09-12** against source commit
-[`b60b958`](https://github.com/Xitee1/bd-archiver/tree/b60b95871aac9de3d1c14ea256ec847bc17b9a73).
+This documentation was updated on **2026-09-12** for the working-tree change
+that makes disc folders the default output and adds `create --iso`.
 The most relevant implementation locations are:
 
 | Documentation | Source to review |
@@ -94,7 +122,7 @@ The most relevant implementation locations are:
 | Burning | `commands/burn.py`, `tools/growisofs.py`, `archive/disc.py` |
 | Integrity scope | `archive/verify.py`, `archive/checksums.py`, `commands/verify.py` |
 | Restore and staging | `commands/extract.py`, `tools/dar.py` |
-| Capacity and layout | `archive/sizing.py`, `tools/mediainfo.py`, `tools/mkisofs.py`, `constants.py` |
+| Capacity and layout | `archive/disc_folder.py`, `archive/sizing.py`, `tools/mediainfo.py`, `tools/mkisofs.py`, `constants.py` |
 | Installation and containers | `pyproject.toml`, `Dockerfile`, `.github/workflows/` |
 
 Paths without a prefix in this table are relative to `src/bd_archive/`, except

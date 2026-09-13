@@ -1,7 +1,8 @@
 # DAR archives
 
 DAR mode stores a directory as numbered archive slices. Each slice is packaged
-in a disc image with checksums and, by default, PAR2 recovery. Use it for data
+in a disc folder with checksums and, by default, PAR2 recovery. `--iso` selects
+ISO output instead. Use it for data
 that needs multiple discs, compression or incremental generations.
 
 ```bash
@@ -16,6 +17,14 @@ compression before the preview.
 Use a fresh output directory and a dedicated workdir. Keep both outside the
 source and keep the source stable. Raw mode enforces path separation; DAR mode
 does not provide the same overlap/source-change guards.
+
+Multiple hardlink names within the selected source tree are rejected before
+DAR archive creation, for both folder and ISO output. External hardlinks and
+independent copies/reflinks are allowed. With auto-deferral, only names remaining
+in this run are checked; sample compression and deferral planning can therefore
+precede rejection. Incremental preview estimates do not exclude unchanged names
+from this validation: those paths still belong to the archive tree. The error
+lists conflicting relative paths. See [Troubleshooting](Troubleshooting).
 
 ## Compression and the preview
 
@@ -65,24 +74,30 @@ DAR defaults to `-r 5`. Recovery is generated separately for each data slice,
 so a damaged disc uses its own recovery files. Use a fixed percentage from
 1 through 100, or `-r 0` / `-r none` for SHA-512 only.
 
-Slice sizing reserves space for the catalog, PAR2 and other metadata. Actual
-ISO sizes are checked against the selected byte capacity after building. The
+Slice sizing reserves space for the catalog, PAR2 and other metadata. The final
+folder is sized with `mkisofs -print-size`, including UDF/ISO9660 overhead,
+and must fit the selected byte capacity after rounding up to growisofs's
+32-KiB write blocks. With `--iso`, the actual image size is checked after
+building with the same rounding. The
 preview remains an estimate; a larger-than-estimated catalog can make a build
 fail its final fit check. See [Storage and layout](Storage-and-layout).
 
 ## What creation leaves behind
 
-The output contains `images/disc_0001.iso`, `disc_0002.iso`, and so on, plus an
+The default output contains `discs/disc_0001/`, `discs/disc_0002/`, etc.,
+with an off-disc `discs/manifest.json` used by `burn`. Add `--iso` to write
+`images/disc_0001.iso`, `images/disc_0002.iso`, etc. instead. Both formats include an
 isolated `Photos-gen1-catalog.*.dar` and SHA-512 sidecars. The isolated catalog
 also goes on disc 1. DAR's last slice contains the embedded master catalog.
 
 Keep all catalog slices and their sidecars in your regular backup. A catalog
 is useful for [incrementals](Incrementals-and-packing), but cannot replace the
-discs containing file data. Keep the numbered ISO names intact for `burn`.
+discs containing file data. Keep numbered disc folder/ISO names and the folder manifest intact for `burn`.
 
-Creation has no resume option. If it fails after writing some ISOs, do not
+Creation has no resume option. If it fails after preparing some folders/ISOs, do not
 assume the output is a complete set; inspect the failure and retry in a fresh
-output/workdir. Only proceed to [Burning](Burning) after creation succeeds.
+output/workdir. An incomplete folder set has no valid manifest and `burn`
+refuses it. Only proceed to [Burning](Burning) after creation succeeds.
 
 ## Archive names
 

@@ -19,7 +19,7 @@ state, not simply an upload of a separate folder of additions: files absent from
 the new source can be recorded as deleted.
 
 DAR stores new/changed file data and records changes to the archive state. The
-new generation gets its own images and catalog. To make generation 3, reference
+new generation gets its own disc folders (or optional images) and catalog. To make generation 3, reference
 the generation 2 catalog and use a new output directory. Burn each generation
 with its usual `burn -i` command.
 
@@ -62,36 +62,42 @@ continue below the target with a warning. If deferring them would leave zero
 estimated data bytes, it stops. A value of 0 disables deferral; values above 100
 are invalid. Compression estimates also affect this selection.
 
-## Pack an unburned leftover ISO with the next archive
+## Pack an unburned leftover disc with the next archive
 
-Suppose the previous set's last image, `disc_0003.iso`, uses only part of a disc
-and has **not** been burned. A new archive can share that space:
+Suppose the previous set's last disc folder, `disc_0003`, uses only part of a
+disc and has **not** been burned. A new archive can share that space:
 
 ```bash
 bd-archive create -m dar -s /data/videos -n Videos \
   -o /data/videos-gen1 \
-  --pack-with /data/photos-gen1/images/disc_0003.iso
+  --pack-with /data/photos-gen1/discs/disc_0003
 ```
 
-The old ISO is mounted read-only for inspection and again while building the
-combined image. Its archive files share the new `images/disc_0001.iso` with the
-new archive's first slice. That first slice is smaller; later slices use the
-normal budget. The combined image's label ends with `+`.
+An individual ISO such as `/data/photos-gen1/images/disc_0003.iso` also works.
+Pass the individual disc folder, not the entire create output directory.
+ISOs are loop-mounted read-only for inspection and assembly; folders need no
+mount. Keep a packed source folder unchanged throughout creation.
 
-The old ISO must contain DAR slices and leave room for a new first slice plus
-metadata. It cannot contain the exact name/generation being created. This is
-packing existing image contents into a new ISO; it does not append to a burned
-disc. The old ISO remains unchanged.
+The old archive files share the new `discs/disc_0001/` (or, with `--iso`,
+`images/disc_0001.iso`) with the new archive's first slice. That slice gets a
+smaller capacity budget; later slices use the normal budget. The combined disc's
+label ends with `+`.
 
-The combined image **replaces the old image in the burn plan**. Once you use it,
-do not also burn the superseded original. `burn` has no knowledge of this
-relationship: rerunning the old set's burn command would still discover that
-old image. Keep a record of which combined disc replaces it.
+The input must contain DAR slices, leave room for a new slice plus metadata,
+and not contain the exact name/generation being created. This prepares a new
+disc; it does not append to a burned disc. Original folders and ISOs remain
+unchanged. For folder output, old files are reflinked when source and destination
+support it (for example, on the same Btrfs filesystem). Otherwise they are copied
+normally, including files read from a loop-mounted ISO. Reflinks preserve independent
+file contents through copy-on-write; later changes to the original do not alter
+the prepared output. Allow space for normal copies when cloning is unavailable,
+and for later copy-on-write allocation. The transfer summary reports which method
+was used. `--iso` continues to write the payload into the new image.
 
-The combined ISO needs space for both archives' contents. Loop mounting avoids
-an extra temporary copy of the old payload, but the final new image still
-contains it. Keep the original available until the combined image/disc has been
-verified.
+The combined disc **replaces the old disc in the burn plan**. Do not burn the
+superseded original separately. `burn` does not track this relationship and an
+old set still discovers its original disc; keep a record of the replacement.
+Retain the original until the combined disc has been burned and verified.
 
 Packing also works between generations of the same chain: combine `--base`
 with `--pack-with`, keeping the chain name. During restoration, both generations
@@ -100,6 +106,6 @@ picker and ignores the others. `verify` checks the discovered recovery/checksum
 sets across the disc.
 
 Older flat DAR discs are repackaged into archive folders. You can repeat packing
-with a later leftover image.
+with a later leftover folder or image.
 
 Next: [Burning](Burning) · [Restoring a chain](Restoring)

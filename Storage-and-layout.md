@@ -8,20 +8,44 @@ output; `-w` selects working storage. By default, work lives under
 
 | Operation | Persistent output | Temporary storage |
 | --- | --- | --- |
-| Raw creation | One ISO containing payload, recovery and metadata | Recovery files, checksums and metadata; no extra source-payload copy |
-| DAR creation | All ISOs, plus isolated catalog and sidecars | All DAR slices and recovery files are created before ISO assembly starts |
-| DAR restoration | Restored source contents and chain marker, plus a corruption report when needed | All collected slices and catalogs; PAR2 is fetched temporarily for damaged slices |
+| Raw folder creation | Independent files, using shared data blocks where reflinks are supported, plus recovery and metadata | Recovery and metadata before transfer; no extra payload staging copy |
+| DAR folder creation | All disc folders, burn manifest, isolated catalog and sidecars | All DAR slices and recovery are created before folder assembly |
+| Raw `--iso` | One ISO containing payload, recovery and metadata | Recovery files and metadata |
+| DAR `--iso` | All ISOs, catalog and sidecars | All slices/recovery plus one ISO under construction during assembly |
+| DAR restoration | Restored files and chain marker; corruption report if needed | All collected slices/catalogs; PAR2 fetched for damaged slices |
 
-During DAR ISO assembly, each slice and its recovery files are removed from
-scratch after its ISO is built. If output and scratch share a filesystem, budget
-roughly the complete archive plus recovery, **plus one image under construction**,
-catalogs and a margin. If they are separate filesystems, each must accommodate
-its own peak: the complete temporary archive on the work filesystem and the
-complete final image set on the output filesystem.
+Default DAR creation moves generated slices and recovery files into disc folders
+on the same filesystem. This preserves their existing data blocks: no second
+archive-sized write and no extra ISO under construction. Small catalogs and
+READMEs use reflinks when supported, or normal copies. With a workdir on another
+filesystem, transfer generally needs a normal copy;
+the work filesystem must hold all temporary slices/recovery, and the output
+filesystem must hold the complete result. A RAM workdir still results in only
+one persistent payload write, provided it does not swap.
 
-Packing adds the old archive contents to the combined image while the original
-ISO remains stored. Account for both. Compression ratios are estimates, so
-leave room for the actual result.
+For DAR `--iso` on one filesystem, budget the full archive plus recovery, one
+image under construction, catalogs and a margin. Each slice and its recovery
+are removed from scratch after its ISO is complete. For separate filesystems,
+allow the full scratch archive on one and the complete images on the other.
+
+Raw folder creation and packing try a Linux `FICLONE` reflink for each file that
+needs copying. On a compatible filesystem (including Btrfs), source and output
+initially share data blocks. They are separate files: later writes to either
+allocate private blocks for the affected data. Source and destination must
+support cloning between them; different filesystems and unsupported file
+configurations fall back to the normal copy path. Permission, I/O and storage
+errors are reported rather than hidden by a fallback.
+
+Packing keeps the original folder/ISO. Folder-to-folder packing can use reflinks;
+a loop-mounted ISO normally requires copying its old payload to the output
+filesystem. Account for a full copy when reflinks are unavailable, and for
+additional copy-on-write allocation if either file changes later. Compression
+ratios are estimates. Reflinks do not reduce the bytes needed on the optical disc.
+
+Each prepared disc reports `reflinked`, `copied` and `moved` byte totals. These
+are logical file sizes by transfer method, not measurements of SSD writes or
+physical space savings. Reflinks preserve permissions and mtimes. This optimization
+applies to folder preparation, without changing ISO creation or restore staging.
 
 During extraction, all slices remain in staging while files are restored. Space
 must cover staged data plus the restored tree (including any larger intermediate
@@ -30,7 +54,7 @@ insufficient for a multi-disc restore.
 
 A tmpfs workdir reduces disk writes only if it has enough available capacity.
 There is no automatic spillover to another directory when `-w` fills. tmpfs may
-use swap; `-o` still determines where the final ISO/restored files are written.
+use swap; `-o` still determines where final disc folders, ISOs or restored files are written.
 
 ## Workdir lifecycle
 
@@ -55,7 +79,22 @@ DAR sizing subtracts a 1 MiB end margin, estimated catalog size and a 4 MiB
 PAR2/miscellaneous allowance, then accounts for recovery percentage and rounds
 slices down to whole MiB. That allowance is retained even with recovery disabled.
 Raw automatic sizing uses `mkisofs -print-size` with recovery placeholders and
-a 1 MiB margin. Both modes check the actual ISO size against the chosen capacity.
+a 1 MiB margin. Both modes check the final folder using `mkisofs -print-size`,
+which calculates the exact sector count with the same filesystem options used
+for burning. It reads directory/file metadata without writing the ISO payload.
+Optional ISO output is checked by its actual file size as well. All final
+capacity checks round image lengths up to full 32-KiB growisofs write blocks,
+including the zero padding at the end. Raw recovery planning includes this
+rounding before adding the 1 MiB safety margin. Burn checks and its media-class
+comparison use the padded length for both output formats. Image files and
+manifest `image_bytes` keep the actual filesystem length; existing manifests
+remain compatible and are remeasured before folder burning.
+
+During folder burning, mkisofs generates the filesystem directly into growisofs.
+`burn` recomputes size after the insertion prompt and checks file metadata for
+changes. This removes the intermediate ISO write; it does not protect against
+I/O errors or concurrent changes during the burn. Keep folders unchanged and
+retain post-burn verification.
 
 Burning uses `spare=none` to avoid a new spare-area reservation on blank,
 unformatted BD-R media. Detection does not walk format-capacity descriptors;
@@ -64,28 +103,44 @@ the inserted disc independently, subject to the exceptions on [Burning](Burning)
 
 ## Output on disk
 
-Raw output:
+Default raw output:
 
 ```text
 media-disc/
-└── images/
-    └── disc_0001.iso
+└── discs/
+    ├── manifest.json
+    └── disc_0001/
+        ├── media/
+        ├── README.txt
+        ├── checksums.sha512
+        ├── recovery.par2
+        └── recovery.vol....par2
 ```
 
-DAR output (example with two discs):
+Default DAR output (two discs):
 
 ```text
 photos-gen1/
-├── images/
-│   ├── disc_0001.iso
-│   └── disc_0002.iso
+├── discs/
+│   ├── manifest.json
+│   ├── disc_0001/Photos-gen1/...
+│   └── disc_0002/Photos-gen1/...
 ├── Photos-gen1-catalog.0001.dar
 └── Photos-gen1-catalog.0001.dar.sha512
 ```
 
-Keep numbered image filenames unchanged. `burn` uses the output's `images/`
-folder and does not read a separate manifest connecting it to `create`.
-Keep all catalog slices if more than one is present.
+`discs/manifest.json` is published after the complete set is ready. It records
+consecutive folder names, volume labels, publisher, Rock Ridge setting, computed
+image sizes and a relative-path metadata inventory. It stays **outside** the
+contents burned to disc. Preserve it and the complete folder set for `burn`.
+Move/copy the whole output together, retaining file permissions and mtimes.
+
+With `create --iso`, `images/disc_0001.iso`, `images/disc_0002.iso`, etc. replace
+the `discs/` tree; the catalogs stay beside `images/`. Existing ISO sets remain
+burnable without a manifest. Keep numbered names unchanged and keep every
+catalog slice and its checksum sidecar.
+
+Folder output and ISO output have the same on-disc contents.
 
 ## Files on a raw disc
 
@@ -98,14 +153,14 @@ For source `/data/media`:
 ├── README.txt
 ├── checksums.sha512
 ├── recovery.par2
-├── recovery.vol....par2
-└── .bd-archive-raw-v2
+└── recovery.vol....par2
 ```
 
 Recovery files are omitted with `-r 0`. Checksums and PAR2 record paths relative
-to the disc root, including `media/`. The marker identifies the layout for the
-verifier. Older raw discs use `.bd-archive/raw-v1` and keep metadata under
-`.bd-archive/`; verification supports both layouts.
+to the disc root, including `media/`. The verifier recognizes the layout from
+`recovery.par2` or `checksums.sha512`; no format marker is created or required.
+Older raw discs keep metadata under `.bd-archive/`; verification supports both
+layouts, including existing discs with the former marker files.
 
 ## Files on a DAR disc
 
@@ -132,6 +187,6 @@ A packed disc contains a folder for each archive/generation. Labels look like
 ISO9660 limit, so the name portion may be shortened. DAR filenames keep the full
 name and determine chain/generation identity during restoration.
 
-Both modes create UDF + ISO9660 images; raw mode also enables Rock Ridge.
+Both modes use UDF + ISO9660 on disc; raw mode also enables Rock Ridge.
 Legacy flat DAR layouts and filenames without `-gen<N>` remain readable; the
 latter are interpreted as generation 1.

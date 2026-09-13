@@ -6,7 +6,7 @@ creation, and use a separate output directory for each create run.
 
 ## One directly readable disc
 
-Insert a blank disc for capacity detection, then build an image:
+Insert a blank disc for capacity detection, then prepare the disc files:
 
 ```bash
 bd-archive create -s /data/photos -n Photos -o /data/photos-disc
@@ -14,16 +14,17 @@ bd-archive create -s /data/photos -n Photos -o /data/photos-disc
 
 The preview shows source size, capacity and planned recovery. Confirm to start,
 or decline to adjust the options. Creation does not burn anything.
-The result is `/data/photos-disc/images/disc_0001.iso`.
+The result is `/data/photos-disc/discs/disc_0001`.
 
-Check that image before burning:
+Check that disc folder before burning:
 
 ```bash
-bd-archive verify /data/photos-disc/images/disc_0001.iso
+bd-archive verify /data/photos-disc/discs/disc_0001
 ```
 
-ISO verification uses udisks2 to mount the image. For a physical disc, verification
-can also be run after burning. Burn the image with:
+Folder verification needs no loop mount. Add `--iso` to the create command if
+you prefer `/data/photos-disc/images/disc_0001.iso`; verifying that ISO uses
+udisks2. Burn either output format with:
 
 ```bash
 bd-archive burn -i /data/photos-disc
@@ -54,7 +55,7 @@ After creation succeeds, test a restore without burning:
 bd-archive extract -o /data/photos-test-restore -i /data/photos-gen1
 ```
 
-Use a new, empty restore directory. This reads the generated images, checks their
+Use a new, empty restore directory. This reads the generated disc folders (or optional ISOs), checks their
 slices and restores the source directory's contents into the target. Inspect the
 restored files; [Verification](Verification) explains how to check recovery files
 as well. Budget space for all staged slices plus restored data.

@@ -1,7 +1,7 @@
 # Docker
 
 The repository's Dockerfile includes the Python command and runtime tools.
-Image creation with a fixed capacity is the simplest container workflow;
+Archive creation with a fixed capacity is the simplest container workflow;
 physical drives and ISO mounting need additional host integration.
 
 ## Use the prebuilt image
@@ -39,7 +39,7 @@ The local build uses the version label `0.0.0+docker-local` unless
 `BD_ARCHIVE_VERSION` is supplied as a build argument. This does not change the
 code being built.
 
-## Build images without a drive
+## Prepare archives without a drive
 
 Create `/data/out` on the host first. Mount the source read-only and output
 writable:
@@ -54,7 +54,9 @@ docker run --rm -it \
 
 The capacity is an example; use a byte count suitable for your media. For raw
 mode, omit `-m dar`. The source mount ends in `photos` so the raw disc's folder
-will have that name.
+will have that name. The result is a portable `discs/` tree; add `--iso` to
+create images instead. Folder output can be verified, restored and burned on
+the host after creation in the container.
 
 The default container runs as root, so generated host files may be root-owned.
 Choose container user settings appropriate for your host directories. Running
@@ -86,8 +88,8 @@ and restore on the host avoids this container setup.
 
 ## ISO verification and restoration
 
-`verify image.iso`, `extract -i` and `create --pack-with` call `udisksctl` for
-loop mounting. The image installs udisks2, but does not start a D-Bus/udisks2
+`verify image.iso`, `extract -i` with ISO files, and `create --pack-with` with
+an ISO call `udisksctl` for loop mounting. The image installs udisks2, but does not start a D-Bus/udisks2
 service. Those workflows therefore do not work simply by launching this image,
 even if no physical drive is needed. Run them on the host with working udisks2.
 
@@ -100,9 +102,10 @@ docker run --rm -it \
   bd-archiver:local verify /disc
 ```
 
-`extract -i` does not accept an already mounted DAR directory: directory inputs
-are searched for ISO files. Use host extraction or configure the container's
-mounting services explicitly.
+Prepared disc folders and mounted DAR directories can be passed directly to
+`extract -i` without udisks2. Folder-based verification, restoration and packing
+therefore work without container mount services. Mount the input read-only and
+a separate restore/output directory writable.
 
 For RAM staging, see [Storage and layout](Storage-and-layout). A small container
 tmpfs sized for one slice cannot hold a multi-disc restore's accumulated slices.
