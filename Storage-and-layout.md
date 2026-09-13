@@ -194,7 +194,8 @@ latter are interpreted as generation 1.
 ## Generated README
 
 Each generated `README.txt` is a compact archive fact sheet. It records
-`ARCHIVE NAME` and `FORMAT`; DAR archives also record generation, disc number
+`ARCHIVE NAME`, optional `DESCRIPTION` (set with `--description`) and `FORMAT`;
+DAR archives also record generation, disc number
 and compression. RAW format is `UDF / ISO 9660 (Rock Ridge)`; DAR format is `DAR`.
 The checksum section contains only `Algorithm` (SHA-512) and `File` paths.
 Recovery information lists PAR2 coverage, redundancy, index and recovery-volume
@@ -203,7 +204,9 @@ wildcards identify sets of sidecar or recovery files. Automatic RAW recovery
 includes the calculated recovery bytes and percentage. The RAW README is written
 only after recovery creation, with the final numeric redundancy rather than an
 automatic-sizing placeholder. Automatic capacity planning reserves one 32-KiB
-write block for this README in addition to the disc-end margin.
+write block for this README in addition to the disc-end margin. The UTF-8 size
+of an optional description, including continuation-line indentation, is reserved
+separately and rounded up to a write block.
 
 The software section records bd-archive, Python, argcomplete and the creation
 tools selected for that run, with versions and project links. DAR also includes

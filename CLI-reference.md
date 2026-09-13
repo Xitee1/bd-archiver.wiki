@@ -15,6 +15,7 @@ Prepares disc folders and shows a preview before confirmation. Raw mode is the d
 | --- | --- | --- |
 | `-s`, `--source` | Required | Source directory, including subdirectories |
 | `-n`, `--name` | Required | Archive name; see rules below |
+| `--description` | Empty | Optional free-text description in each generated README (RAW and DAR) |
 | `-o`, `--output` | Required | Persistent output; disc folders go into `discs/` |
 | `--iso` | Off | Write ISO images under `images/` instead of disc folders |
 | `-m`, `--mode` | `raw` | `raw` or `dar` |
@@ -29,6 +30,18 @@ Names are 1–27 ASCII characters: start with a letter or digit, then use letter
 digits, `.`, `_`, `+` or `-`. Names may not contain `-catalog` or end in
 `-gen<N>` with a numeric N. Spaces and umlauts are not accepted. Keep the same
 name throughout an incremental chain.
+
+Use `--description` for longer text, including spaces, Unicode and line breaks.
+It appears as `DESCRIPTION` below the archive name in each generated README.
+There is no application-defined length limit. The description does not change
+archive filenames, volume labels or chain identity; omitting it omits the field.
+For example:
+
+```bash
+bd-archive create -s ./photos -n Photos2026 -o ./archive \
+  --description "Family photos and videos from summer 2026"
+```
+
 
 Both modes reject multiple hardlink names within the selected source tree,
 including with `--iso`. The check uses filesystem and inode identity, not file
