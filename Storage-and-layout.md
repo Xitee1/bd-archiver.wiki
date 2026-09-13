@@ -201,10 +201,11 @@ The checksum section contains only `Algorithm` (SHA-512) and `File` paths.
 Recovery information lists PAR2 coverage, redundancy, index and recovery-volume
 paths, or `RECOVERY: None` when disabled. All paths are relative to the README;
 wildcards identify sets of sidecar or recovery files. Automatic RAW recovery
-includes the calculated recovery bytes and percentage. RAW and DAR use the same README writer, called once per disc after archive
+includes the calculated recovery bytes and percentage. RAW and DAR use the same
+README writer, called once per disc after archive
 and recovery creation. RAW records final numeric redundancy rather than an
 automatic-sizing placeholder; DAR records its disc-specific slice and catalog
-paths. Software versions are collected once per run at this final stage. Automatic capacity planning reserves one 32-KiB
+paths. Automatic capacity planning reserves one 32-KiB
 write block for this README in addition to the disc-end margin. The UTF-8 size
 of an optional description, including continuation-line indentation, is reserved
 separately and rounded up to a write block.
@@ -212,9 +213,12 @@ separately and rounded up to a write block.
 The software section records bd-archive, Python, argcomplete and the creation
 tools selected for that run, with versions and project links. DAR also includes
 its reported libdar version. PAR2 is omitted when disabled; media detection and
-ISO mounting tools appear only when needed. Unreadable versions are marked
-`version unavailable`; dvd+rw-mediainfo has no version-only query. These details
-refer to creation, not a later burn or verification run.
+ISO mounting tools appear only when needed. Versions are collected once at startup,
+before archive creation. Failed queries, timeouts and unrecognized output abort
+creation immediately. Tools without a version-only query (`dvd+rw-mediainfo` and
+`udisksctl`) use the owning package version, explicitly labeled as such, via
+pacman, dpkg-query or rpm. Missing package metadata also aborts creation. These
+details refer to creation, not a later burn or verification run.
 
 READMEs contain no installation, verification or repair commands. Operational
 instructions remain in [[Verification]], [[Restoring]] and [[Raw-data-discs]].
