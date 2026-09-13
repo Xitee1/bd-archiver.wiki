@@ -78,7 +78,7 @@ or associated SCSI device. The program does not close other applications for you
 
 ## Write timeout or timeout helper activation failure
 
-`burn` gives write commands at least 600 seconds by default. Use
+`burn` gives write commands at least 180 seconds by default. Use
 `--write-timeout 900` for a longer minimum. This does not extend the separate
 mount, flush, calibration or close-session timeouts. A kernel write timeout can
 still mean a stuck drive or connection fault; save growisofs output and kernel

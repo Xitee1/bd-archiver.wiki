@@ -54,7 +54,7 @@ estimates may fluctuate during startup and speed changes.
 ## Write command timeout
 
 Every burn uses a bundled native helper to give drive write commands a minimum
-of **600 seconds**. This applies to both folder streams and existing ISOs.
+of **180 seconds**. This applies to both folder streams and existing ISOs.
 To request a different minimum:
 
 ```bash

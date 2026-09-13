@@ -74,7 +74,7 @@ container or some headless sessions. See [Troubleshooting](Troubleshooting).
 ### Native helper build requirements
 
 Source and editable installations compile a small Linux C shared library for
-`burn --write-timeout` (default 600 seconds). Install a C compiler, libc development
+`burn --write-timeout` (default 180 seconds). Install a C compiler, libc development
 headers and Linux userspace headers; the package commands above include them.
 `CC` can select the compiler. Python development headers are not required.
 

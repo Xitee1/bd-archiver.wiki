@@ -42,7 +42,7 @@ code being built.
 The Dockerfile compiles the burn-timeout helper in a separate build stage and
 installs the platform wheel in the runtime image. The final image needs no C
 compiler, and no additional host library or timeout setting is required.
-The same `burn --write-timeout SECONDS` option and default of 600 seconds apply.
+The same `burn --write-timeout SECONDS` option and default of 180 seconds apply.
 Normal drive-access and mounting requirements below still apply.
 
 ## Prepare archives without a drive
