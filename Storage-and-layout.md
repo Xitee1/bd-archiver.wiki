@@ -200,7 +200,10 @@ The checksum section contains only `Algorithm` (SHA-512) and `File` paths.
 Recovery information lists PAR2 coverage, redundancy, index and recovery-volume
 paths, or `RECOVERY: None` when disabled. All paths are relative to the README;
 wildcards identify sets of sidecar or recovery files. Automatic RAW recovery
-includes the calculated recovery bytes and percentage.
+includes the calculated recovery bytes and percentage. The RAW README is written
+only after recovery creation, with the final numeric redundancy rather than an
+automatic-sizing placeholder. Automatic capacity planning reserves one 32-KiB
+write block for this README in addition to the disc-end margin.
 
 The software section records bd-archive, Python, argcomplete and the creation
 tools selected for that run, with versions and project links. DAR also includes
