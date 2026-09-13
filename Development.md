@@ -18,6 +18,12 @@ Use `.venv` binaries for Python, linting, tests and package commands when workin
 in the repository. External tools are still installed separately. Read the
 repository's `AGENTS.md` before changing code.
 
+Source installs also need a C compiler, libc headers and Linux userspace headers
+(see [Installation](Installation)). `hatch_build.py` builds
+`src/bd_archive/_native/burn_timeout.so` for editable and wheel installs.
+After changing its C source or build flags, rerun the editable install command;
+Python source edits alone do not require a native rebuild.
+
 ## Checks
 
 ```bash
@@ -28,8 +34,8 @@ repository's `AGENTS.md` before changing code.
 
 Some tests run real external tools with temporary data and skip when those tools
 are unavailable. Check skip counts before interpreting results. The current CI
-workflow runs Ruff lint and formatting checks; it does not run this unittest
-command. No physical burn is required to run the tests.
+workflow runs Ruff lint and formatting checks plus `test_burn_timeout.py`;
+it does not run the complete unittest suite. No physical burn is required to run the tests.
 
 ## Code structure
 
@@ -83,6 +89,29 @@ and rejection before archive or recovery generation in both output formats.
 post-burn check. `extract` stages and verifies slices itself, fetching PAR2 only
 for failed slices before extracting generations in order.
 
+## Native write timeout helper
+
+`tools/burn_timeout.py` validates the timeout and selected block device, opens
+and pins the growisofs executable and the packaged shared library, rejects
+set-id/file-capability binaries and conflicting `LD_PRELOAD`/`LD_AUDIT`, and
+runs a constructor probe which exits before growisofs main. The actual process
+uses the same open files via `/proc/self/fd` and the same loader configuration.
+No optical drive is accessed by the probe. Loader errors prevent the burn.
+
+`_native/burn_timeout.c` interposes `ioctl(SG_IO)` for outbound WRITE(10),
+WRITE(12) and WRITE AND VERIFY(10) commands to the selected block-device identity.
+It increases shorter timeouts, preserving longer values, payloads and kernel
+output fields. The caller's timeout field and the actual ioctl errno/return
+value are preserved on return. Forked children do not apply the override;
+preload configuration is removed before any child exec, including mkisofs and
+growisofs's unmount helper. This depends on growisofs's Linux SG_IO write path.
+
+Native tests compile a fake device backend and client. They check device and
+command filtering, timeout overrides, unchanged data/status/errno, child
+isolation, and rejection of missing/invalid helpers or unsupported launch
+settings. An installed growisofs is probed when available. These tests do not
+burn media; real drive behavior still requires a supervised physical burn.
+
 ## Versioning and builds
 
 Hatchling and hatch-vcs derive the version from Git tags and generate
@@ -95,7 +124,10 @@ uv pip install --python .venv/bin/python build
 .venv/bin/python -m build
 ```
 
-The outputs are an sdist and wheel under `dist/`. Refresh an editable installation
+The outputs are an sdist and a platform-specific `py3-none-linux_*` wheel under
+`dist/`. The C helper uses no Python ABI, but the wheel must match the architecture
+and libc runtime. The sdist includes the C source and build hook; rebuilding it
+requires the compiler. The native library is gitignored. Refresh an editable installation
 after changing version tags if its generated version is stale.
 
 The Docker publishing workflow runs for pushed `v*.*.*` tags and builds amd64

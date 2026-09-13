@@ -35,6 +35,32 @@ Slim drives may require you to push the tray in. Waiting for the disc to return
 has no hard timeout. Once the disc is ready, mounting is retried for up to
 60 seconds; persistent failures offer an interactive retry.
 
+## Write command timeout
+
+Every burn uses a bundled native helper to give drive write commands a minimum
+of **600 seconds**. This applies to both folder streams and existing ISOs.
+To request a different minimum:
+
+```bash
+bd-archive burn -i /data/photos-gen1 --write-timeout 900
+```
+
+The range is 1–86400 seconds. Longer timeouts already requested by growisofs
+are preserved; a small value does not shorten growisofs's own timeout. This is
+per write command, not a limit on the whole burn. It gives slow drive startup
+more time, but does not guarantee success for a faulty medium or drive.
+Read, calibration, flush and session-closing command timeouts are unchanged.
+A truly stuck write can take longer to fail, and cancellation may have to wait
+for the kernel command to return. Repeat a custom timeout when resuming a set.
+
+The installed growisofs binary is unchanged. Before starting it for burning,
+bd-archive probes the helper in that executable without accessing the drive.
+A missing, incompatible or ignored helper stops the operation; there is no
+silent fallback to the old timeout. The helper is process-local and is not
+loaded into mkisofs or other executed child programs. No kernel, udev or global
+loader configuration is changed. See [Installation](Installation) for build
+requirements and [Troubleshooting](Troubleshooting) for activation failures.
+
 ## Capacity checks
 
 growisofs fills the last write block with zero bytes, for both folders and

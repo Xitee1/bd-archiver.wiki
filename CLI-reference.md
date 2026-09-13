@@ -79,6 +79,7 @@ bd-archive burn -i OUTPUT [options]
 | `-i`, `--input` | Required | Create output directory containing `discs/` or `images/disc_*.iso` |
 | `-D`, `--device` | Auto-detect | Burner device |
 | `-S`, `--speed` | Drive/tool maximum | Requested speed multiplier, such as `4` |
+| `--write-timeout SECONDS` | `600` | Minimum timeout per drive write command; integer 1–86400; longer existing timeouts are preserved |
 | `--start` | `1` | First disc number to burn; must be within the disc set |
 | `--no-verify` | Off | Skip post-burn verification |
 | `--skip-fit-check` | Off | Disable both too-small and oversized-media checks |

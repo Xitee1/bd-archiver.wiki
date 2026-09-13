@@ -38,10 +38,10 @@ For all commands and ISO-based verification/restoration:
 
 ```bash
 # Debian / Ubuntu
-sudo apt install dar par2 growisofs dvd+rw-tools genisoimage udisks2
+sudo apt install dar par2 growisofs dvd+rw-tools genisoimage udisks2 build-essential linux-libc-dev
 
 # Arch Linux
-sudo pacman -Syu dar par2cmdline dvd+rw-tools cdrtools udisks2
+sudo pacman -Syu dar par2cmdline dvd+rw-tools cdrtools udisks2 base-devel linux-api-headers
 ```
 
 The executable names matter: filesystem sizing/creation calls `mkisofs`, capacity detection
@@ -71,6 +71,23 @@ burning and verification.
 Polkit policy. Having the binary installed alone is not sufficient in a minimal
 container or some headless sessions. See [Troubleshooting](Troubleshooting).
 
+### Native helper build requirements
+
+Source and editable installations compile a small Linux C shared library for
+`burn --write-timeout` (default 600 seconds). Install a C compiler, libc development
+headers and Linux userspace headers; the package commands above include them.
+`CC` can select the compiler. Python development headers are not required.
+
+The library is installed with the Python package, not in a global loader directory.
+The compiler is needed at build time only. Platform wheels contain the compiled
+helper and must match the machine architecture and C runtime; these are not
+universal Python wheels. The Docker image builds its own matching helper.
+
+Burning requires a dynamically linked native ELF growisofs executable without
+setuid/setgid bits or file capabilities, and an accessible `/proc/self/fd`.
+Existing device access permissions are still required. Activation is checked
+before a burn; the program does not alter executable permissions automatically.
+
 ### Install the Python command
 
 With [uv](https://docs.astral.sh/uv/getting-started/installation/) installed:
@@ -87,7 +104,9 @@ user PATH. It does not install the external system tools. If the command is
 missing, run `uv tool update-shell` and restart your shell.
 
 Keep the checkout in place: this is an editable installation, so source changes
-apply immediately. After updating the checkout, refresh dependencies with
+apply immediately for Python files. Changes to the native C helper or its build
+hook require rebuilding with `uv tool install --force --editable .`. After other
+checkout updates, refresh dependencies with
 `uv tool upgrade bd-archive`. If you move it, reinstall:
 
 ```bash

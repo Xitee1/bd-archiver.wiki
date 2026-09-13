@@ -39,6 +39,12 @@ The local build uses the version label `0.0.0+docker-local` unless
 `BD_ARCHIVE_VERSION` is supplied as a build argument. This does not change the
 code being built.
 
+The Dockerfile compiles the burn-timeout helper in a separate build stage and
+installs the platform wheel in the runtime image. The final image needs no C
+compiler, and no additional host library or timeout setting is required.
+The same `burn --write-timeout SECONDS` option and default of 600 seconds apply.
+Normal drive-access and mounting requirements below still apply.
+
 ## Prepare archives without a drive
 
 Create `/data/out` on the host first. Mount the source read-only and output

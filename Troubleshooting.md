@@ -76,6 +76,28 @@ Close applications using the drive, such as ripping or burning programs. The
 burn command offers a retry; optional `lsof` can identify holders of the optical
 or associated SCSI device. The program does not close other applications for you.
 
+## Write timeout or timeout helper activation failure
+
+`burn` gives write commands at least 600 seconds by default. Use
+`--write-timeout 900` for a longer minimum. This does not extend the separate
+mount, flush, calibration or close-session timeouts. A kernel write timeout can
+still mean a stuck drive or connection fault; save growisofs output and kernel
+messages rather than assuming that more waiting will always help.
+
+If the helper is missing after updating an editable checkout, install the native
+build requirements and rebuild from the checkout:
+
+```bash
+uv tool install --force --editable .
+```
+
+Wrong-architecture or incompatible-libc libraries must be rebuilt for the target
+machine. The startup check also rejects static/non-ELF wrappers, setuid/setgid
+or file-capability growisofs binaries, and pre-existing `LD_PRELOAD` or `LD_AUDIT`
+overrides. Resolve the reported installation or launch configuration; the tool
+never silently burns without its timeout helper. It makes no automatic changes
+to system permissions or global settings. See [Installation](Installation).
+
 ## Mounting fails or the tray stays open
 
 After burning, eject/reload lets the kernel recognize the changed medium. Push
