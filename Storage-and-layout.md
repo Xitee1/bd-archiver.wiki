@@ -216,9 +216,9 @@ its reported libdar version. PAR2 is omitted when disabled; media detection and
 ISO mounting tools appear only when needed. Versions are collected once at startup,
 before archive creation. Failed queries, timeouts and unrecognized output abort
 creation immediately. Tools without a version-only query (`dvd+rw-mediainfo` and
-`udisksctl`) use the owning package version, explicitly labeled as such, via
-pacman, dpkg-query or rpm. Missing package metadata also aborts creation. These
-details refer to creation, not a later burn or verification run.
+`udisksctl`) are listed with their name and project link only. No package lookup
+or manual version entry is required. These details refer to creation, not a
+later burn or verification run.
 
 READMEs contain no installation, verification or repair commands. Operational
 instructions remain in [[Verification]], [[Restoring]] and [[Raw-data-discs]].
