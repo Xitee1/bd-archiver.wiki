@@ -190,3 +190,24 @@ name and determine chain/generation identity during restoration.
 Both modes use UDF + ISO9660 on disc; raw mode also enables Rock Ridge.
 Legacy flat DAR layouts and filenames without `-gen<N>` remain readable; the
 latter are interpreted as generation 1.
+
+## Generated README
+
+Each generated `README.txt` is a compact archive fact sheet. It records
+`ARCHIVE NAME` and `FORMAT`; DAR archives also record generation, disc number
+and compression. RAW format is `UDF / ISO 9660 (Rock Ridge)`; DAR format is `DAR`.
+The checksum section contains only `Algorithm` (SHA-512) and `File` paths.
+Recovery information lists PAR2 coverage, redundancy, index and recovery-volume
+paths, or `RECOVERY: None` when disabled. All paths are relative to the README;
+wildcards identify sets of sidecar or recovery files. Automatic RAW recovery
+includes the calculated recovery bytes and percentage.
+
+The software section records bd-archive, Python, argcomplete and the creation
+tools selected for that run, with versions and project links. DAR also includes
+its reported libdar version. PAR2 is omitted when disabled; media detection and
+ISO mounting tools appear only when needed. Unreadable versions are marked
+`version unavailable`; dvd+rw-mediainfo has no version-only query. These details
+refer to creation, not a later burn or verification run.
+
+READMEs contain no installation, verification or repair commands. Operational
+instructions remain in [[Verification]], [[Restoring]] and [[Raw-data-discs]].
