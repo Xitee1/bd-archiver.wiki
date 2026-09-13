@@ -35,6 +35,22 @@ Slim drives may require you to push the tray in. Waiting for the disc to return
 has no hard timeout. Once the disc is ready, mounting is retried for up to
 60 seconds; persistent failures offer an interactive retry.
 
+## Burn progress
+
+Folder and ISO burns use growisofs's native status output: bytes written and
+total bytes, percentage, current speed (`@...x`), estimated remaining time,
+and buffer utilization as reported by growisofs:
+
+- **RBU**: the software ring buffer feeding the writer.
+- **UBU**: the drive's internal buffer.
+
+For folder burns, `-use-the-force-luke=moi` selects this output and suppresses
+mkisofs's filesystem-generation progress. The displayed progress therefore
+follows the writer rather than the producer of the ISO stream. It is not a
+verification result; successful completion and post-burn verification still
+matter. Initial drive preparation can delay the first status update, and time
+estimates may fluctuate during startup and speed changes.
+
 ## Write command timeout
 
 Every burn uses a bundled native helper to give drive write commands a minimum
