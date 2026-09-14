@@ -17,6 +17,18 @@ folders and ISOs are refused. Existing ISO sets need no manifest.
 it leaves speed selection to the drive/tool. Actual speed depends on hardware
 and media.
 
+## Single-session burning only
+
+**Multisession is not supported and is not planned for the foreseeable future.**
+Neither raw nor DAR mode can append files to an already burned disc, regardless
+of free space or folder/ISO output. Collect files on disk and burn the complete
+batch together, or use a new disc for later additions. `--skip-fit-check` does not
+enable appending, and `--start` resumes a disc set, not a session on a burned disc.
+
+DAR `--pack-with` combines unburned contents before a new single-session burn.
+See [Multisession support and research](Multisession) for the reasons, filesystem
+findings and alternatives considered.
+
 ## What happens for each disc
 
 1. Insert the requested blank disc and confirm the prompt.

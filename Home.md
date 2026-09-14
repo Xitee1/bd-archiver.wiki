@@ -23,6 +23,11 @@ repair some damaged data; checksums alone only detect damage. Use `-r 0` or
 These are **data discs**. Raw mode does not author a Blu-ray Video title:
 standalone players must support data discs and the files' formats.
 
+**Multisession is not supported and is not planned for the foreseeable future.**
+Collect files before burning each disc; later additions require a new disc.
+[Multisession support and research](Multisession) explains the limitation and
+the distinction from DAR incrementals and packing.
+
 ## Start here
 
 1. [Install the tools](Installation).
@@ -38,6 +43,7 @@ standalone players must support data discs and the files' formats.
 | Burn prepared folders/images or resume a disc set | [Burning](Burning) |
 | Check a disc, ISO or copied disc directory | [Verification](Verification) |
 | Restore DAR data, including damaged or incomplete sets | [Restoring](Restoring) |
+| Understand the multisession limitation and research | [Multisession](Multisession) |
 | Look up flags and defaults | [CLI reference](CLI-reference) |
 | Run in a container | [Docker](Docker) |
 | Resolve common failures | [Troubleshooting](Troubleshooting) |

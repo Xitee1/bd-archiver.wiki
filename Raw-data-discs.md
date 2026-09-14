@@ -12,6 +12,11 @@ bd-archive create -s /data/media -n Media -o /data/media-disc
 in the label and README; the payload folder keeps the source directory's name,
 here `media`.
 
+Multisession is not supported and is not planned for the foreseeable future.
+You cannot add files to this disc after burning, even if it has unused space.
+Collect the files on disk before creation and burn the complete batch together.
+See [Multisession support and research](Multisession).
+
 ## Choose recovery space
 
 | Setting | Result |

@@ -2,6 +2,11 @@
 
 These features require `create -m dar`. Start with a [full DAR archive](DAR-archives).
 
+Multisession is not supported and is not planned for the foreseeable future.
+Incrementals create new archive output to burn on new discs; `--pack-with` combines
+unburned contents before burning. Neither adds files to an already burned disc.
+See [Multisession support and research](Multisession).
+
 ## Add an incremental generation
 
 A chain consists of a full archive (generation 1) and later generations recording

@@ -20,6 +20,7 @@
 
 **Reference**
 
+- [Multisession support and research](Multisession)
 - [CLI reference](CLI-reference)
 - [Troubleshooting](Troubleshooting)
 - [Docker](Docker)
