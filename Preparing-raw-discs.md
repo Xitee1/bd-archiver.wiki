@@ -57,18 +57,66 @@ that manifest is separate from the stateless preparation workflow.
 | `depth:2` (or another positive depth) | Each folder at that depth, recursively; shallower files separately |
 
 Empty leaf directories are preserved as units when they are not already inside
-another unit. Folder dates use the newest contained file mtime; file dates use
-their own mtime. An entirely empty directory tree uses its directory mtimes.
-Directory mtimes otherwise do not override file dates. Equal dates are ordered
-by relative path.
+another unit. An entirely empty directory tree uses its newest directory mtime.
+Directory mtimes otherwise do not override file dates. Equal unit dates are
+ordered by relative path.
 
 Units are never split silently. If one cannot fit including overhead and the
 chosen recovery setting, choose finer grouping, larger media, or a different
 recovery setting. `files` can separate videos and their external subtitles or
-other companion files. Preparation does not infer relationships from extensions,
-read media-specific dates, contact services, or change application metadata.
+other companion files. Preparation does not infer companion relationships from
+extensions, contact services, or change application metadata.
 Symbolic links, special files, line-break filenames and repeated hardlink names
 inside the source are rejected, as in raw creation.
+
+## Content dates and folder chronology
+
+Dates are read automatically with **ExifTool**, independently of the download
+application. For each file, preparation prefers a recognized recording/original
+content date, then a release date, then the file modification time. The preview
+counts metadata dates and modification-time fallbacks. Unsupported files, missing
+or invalid dates, and files ExifTool cannot parse use modification time; a failed
+ExifTool invocation stops preparation before any move.
+
+Recognized fields include:
+
+- Photos: EXIF `DateTimeOriginal` (including its offset/subseconds when available),
+  XMP EXIF original dates, XMP Photoshop `DateCreated`, and IPTC `DateCreated`.
+- Matroska: `DATE_RECORDED`, then `DATE_RELEASED`, then the common `DATE` tag.
+  For example, `DATE=20170504` resolves to 2017-05-04.
+- QuickTime/MP4: explicit original dates and Apple's `creationdate` key, followed
+  by release/content-date tags. Generic movie/track/media creation times are ignored.
+- Audio: ID3 recording and original-release/release dates, and Vorbis `DATE`.
+
+This is a conservative whitelist, not recognition of every date in every format.
+Container creation, muxing, encoding and tagging dates are excluded. Tag identity
+matters: ExifTool also calls Matroska's numeric `DateUTC` element
+`DateTimeOriginal`, but that element dates muxing and is deliberately ignored.
+Conflicting tags of equal priority use the earliest valid date. No dates are
+inferred from filenames, external JSON sidecars or embedded JSON attachments.
+
+Complete dates such as `20170504`, `2017-05-04` and EXIF date/time strings are
+accepted. Incomplete years/months and impossible dates fall back to the next
+candidate or modification time. Explicit offsets are normalized to UTC; values
+without an offset are interpreted as UTC. Preview dates are displayed in UTC.
+Existing filesystem timestamps and embedded metadata are never rewritten.
+
+Each unit's ordering date is the **size-weighted median** of its file dates:
+large files carry more weight than small JSON/subtitle companions. At an exact
+half-weight tie the earlier date wins; all-zero-byte groups use equal file
+weights. This also handles several videos in one folder without letting the
+newest small file alone determine its position.
+
+The preview shows each unit's median and date range, plus a per-disc range.
+Ranges cover recognized image/video/audio files within each unit, using their
+resolved dates (including modification-time fallbacks); units without recognized
+media use all their files. The planner compares **unit medians**, not every
+individual media timestamp. Thus “no unit-center overlap” does not guarantee
+non-overlapping media ranges: an indivisible folder containing both 2017 and
+2024 videos still spans those years. Choose finer grouping if that is undesirable.
+
+Metadata is read in bounded batches without decoding video/audio or extracting
+embedded streams. Scanning is read-only and no metadata cache or plan is saved.
 
 ## Full collections and continuing sessions
 
@@ -115,7 +163,8 @@ invocation is also the preview.
 
 ## Space, recovery and source changes
 
-Preparation needs `mkisofs`; it also needs `dvd+rw-mediainfo` without `-b`.
+Preparation needs `mkisofs` and `exiftool`; it also needs `dvd+rw-mediainfo`
+without `-b`. See [Installation](Installation) for package names.
 It uses metadata and temporary sparse stand-ins, without hashing the payload
 during planning or generating PAR2. Sparse files require a temporary filesystem
 that supports their sizes; `TMPDIR` controls Python's temporary location.

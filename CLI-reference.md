@@ -10,7 +10,9 @@ bd-archive prepare -s SOURCE -o OUTPUT [options]
 ```
 
 Plans and moves units into separate raw-disc sources after preview and a final
-`y/N` confirmation. No stored plan, processing history, or automatic resume.
+`y/N` confirmation. Dates come from content metadata via ExifTool, then file
+modification times; folders use size-weighted date medians. The preview reports
+fallbacks and media date ranges. No stored plan, processing history, or automatic resume.
 
 | Option | Default | Meaning |
 | --- | --- | --- |

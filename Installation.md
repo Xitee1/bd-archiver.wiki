@@ -38,10 +38,10 @@ For all commands and ISO-based verification/restoration:
 
 ```bash
 # Debian / Ubuntu
-sudo apt install dar par2 growisofs dvd+rw-tools genisoimage udisks2 build-essential linux-libc-dev
+sudo apt install dar par2 growisofs dvd+rw-tools genisoimage libimage-exiftool-perl udisks2 build-essential linux-libc-dev
 
 # Arch Linux
-sudo pacman -Syu dar par2cmdline dvd+rw-tools cdrtools udisks2 base-devel linux-api-headers
+sudo pacman -Syu dar par2cmdline dvd+rw-tools cdrtools perl-image-exiftool udisks2 base-devel linux-api-headers
 ```
 
 The executable names matter: filesystem sizing/creation calls `mkisofs`, capacity detection
@@ -49,12 +49,14 @@ calls `dvd+rw-mediainfo`, and ISO mounting calls `udisksctl`. If your distributi
 packages these differently, install packages providing those commands.
 `mount`, `umount` and `eject` must also be available for physical-disc operations.
 `lsof` is optional and improves diagnostics for a busy drive.
+`exiftool` is required only for preparation, where it reads content dates without
+changing media files or filesystem timestamps.
 
 #### Minimal dependencies by operation
 
 | Operation | Required external commands |
 | --- | --- |
-| `prepare` | `mkisofs`; `dvd+rw-mediainfo` unless `-b` is given; no PAR2 execution |
+| `prepare` | `mkisofs`, `exiftool`; `dvd+rw-mediainfo` unless `-b` is given; no PAR2 execution |
 | `create` / `create -m raw` | `mkisofs`; `par2` unless `-r 0`; `dvd+rw-mediainfo` unless `-b` is given |
 | `create -m dar` | `dar`, `mkisofs`, `dvd+rw-mediainfo`; `par2` unless `-r 0` |
 | DAR creation with `--pack-with` | The above plus `udisksctl` only for ISO input; folders need no mounting tool |

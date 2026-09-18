@@ -1,6 +1,7 @@
 # Docker
 
-The repository's Dockerfile includes the Python command and runtime tools.
+The repository's Dockerfile includes the Python command and runtime tools,
+including ExifTool for content dates during `prepare`.
 Archive creation with a fixed capacity is the simplest container workflow;
 physical drives and ISO mounting need additional host integration.
 
