@@ -3,6 +3,30 @@
 Use `bd-archive --version` to identify an installation. `bd-archive --help` lists
 commands; each command's `--help` describes its arguments.
 
+## prepare
+
+```text
+bd-archive prepare -s SOURCE -o OUTPUT [options]
+```
+
+Plans and moves units into separate raw-disc sources after preview and a final
+`y/N` confirmation. No stored plan, processing history, or automatic resume.
+
+| Option | Default | Meaning |
+| --- | --- | --- |
+| `-s`, `--source` | Required | Incoming source tree; selected files are moved |
+| `-o`, `--output` | Required | New or empty, non-overlapping destination |
+| `-n`, `--name` | `Prepared` | Archive name used in printed follow-up commands |
+| `-b`, `--bytes` | Detected | Writable capacity in bytes |
+| `-D`, `--device` | Auto-detect | Drive for capacity detection |
+| `-r`, `--redundancy` | Automatic | Same recovery setting to use for raw creation; `none` disables it |
+| `--group-by` | `top-level` | `top-level`, `files`, or `depth:N` |
+| `--max-last-free` | Off; include all | Permit a newest deferred suffix; limit unused last-disc data budget with `5` (percent), `500M` or `2G` (decimal units) |
+
+There is no `--dry-run`, `--move`, or `-y`: decline the final confirmation to
+leave source and destination unchanged. See [Preparing raw discs](Preparing-raw-discs)
+for planning limits, grouping, transfer behavior and complete examples.
+
 ## create
 
 ```text

@@ -7,6 +7,7 @@
 
 **Create archives**
 
+- [Prepare raw disc sources](Preparing-raw-discs)
 - [Raw data discs](Raw-data-discs)
 - [DAR archives](DAR-archives)
 - [Incrementals and packing](Incrementals-and-packing)

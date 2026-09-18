@@ -8,6 +8,7 @@ output; `-w` selects working storage. By default, work lives under
 
 | Operation | Persistent output | Temporary storage |
 | --- | --- | --- |
+| Raw source `prepare` | Moved source files in separate disc folders; same-filesystem renames need no second payload allocation, cross-filesystem copies need destination space | Sparse filesystem/recovery stand-ins for sizing; verified copy staging for cross-filesystem moves |
 | Raw folder creation | Independent files, using shared data blocks where reflinks are supported, plus recovery and metadata | Recovery and metadata before transfer; no extra payload staging copy |
 | DAR folder creation | All disc folders, burn manifest, isolated catalog and sidecars | All DAR slices and recovery are created before folder assembly |
 | Raw `--iso` | One ISO containing payload, recovery and metadata | Recovery files and metadata |
@@ -100,6 +101,14 @@ Burning uses `spare=none` to avoid a new spare-area reservation on blank,
 unformatted BD-R media. Detection does not walk format-capacity descriptors;
 do not assume identical capacity for previously formatted media. `burn` checks
 the inserted disc independently, subject to the exceptions on [Burning](Burning).
+
+## Raw source preparation
+
+[`prepare`](Preparing-raw-discs) outputs ordinary `disc_0001/`, `disc_0002/`, ...
+source directories without a manifest. It moves selected units and leaves a
+newest remainder in the incoming source when requested. These are inputs for
+separate raw `create` invocations, not burn-ready disc folders. Match capacity
+and redundancy when running `create`; preparation prints the commands.
 
 ## Output on disk
 

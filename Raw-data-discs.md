@@ -17,6 +17,14 @@ You cannot add files to this disc after burning, even if it has unused space.
 Collect the files on disk before creation and burn the complete batch together.
 See [Multisession support and research](Multisession).
 
+## Larger collections
+
+Use [`prepare`](Preparing-raw-discs) to divide a larger source into disc-sized
+folders first. It previews chronological packing alternatives, supports deferring
+the newest units, and moves the selected data after confirmation. Then run raw
+`create` separately for each resulting folder, using the same capacity and
+recovery setting. Preparation stores no plan or history.
+
 ## Choose recovery space
 
 | Setting | Result |
@@ -29,7 +37,10 @@ See [Multisession support and research](Multisession).
 Automatic recovery is allocated in whole blocks and bounded by PAR2 limits, so
 some space can remain unused. It can use less than 1% redundancy. If no recovery
 block fits, creation stops; reduce the source size, use larger media or explicitly
-disable recovery. The automatic planner accepts at most 32,768 non-empty files.
+disable recovery. Raw recovery sizing accepts at most 32,768 non-empty files per disc, for both
+automatic and fixed recovery. Fixed recovery uses explicit source/recovery block
+counts; rounding to complete blocks can exceed the requested percentage slightly.
+Its preview measures recovery-size stand-ins before generating recovery data.
 
 PAR2 protects the contents of non-empty files. It does not protect empty files,
 directory structure or filesystem metadata. The SHA-512 manifest lists every

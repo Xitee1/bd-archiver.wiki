@@ -68,6 +68,23 @@ The default container runs as root, so generated host files may be root-owned.
 Choose container user settings appropriate for your host directories. Running
 with another UID also requires any relevant drive/mount permissions.
 
+## Split incoming raw sources
+
+`prepare` moves source files, so its source must be writable. Mount a common
+parent when incoming and prepared folders share a host filesystem; separate bind
+mounts can force a copy even when the underlying device is the same.
+
+```bash
+docker run --rm -it -v /data:/data bd-archiver:local \
+  prepare -s /data/incoming -o /data/prepared -b 25025314816 \
+  --max-last-free 5
+```
+
+The command requires an interactive selection/confirmation; it has no `-y`
+bypass. It does not need optical devices with `-b`. See
+[Preparing raw discs](Preparing-raw-discs), then use the normal `create` and
+`burn` workflow for each selected source folder.
+
 ## Drives and mounting
 
 Auto-detection is not explicitly disabled in the code. It depends on the
