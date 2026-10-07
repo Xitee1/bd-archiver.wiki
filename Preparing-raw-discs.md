@@ -81,7 +81,7 @@ inside the source are rejected, as in raw creation.
 
 `--order-by` decides the order in which units fill the discs. Disc 1 receives
 the first units in this order. A plan may depart from it to save a disc; the
-preview's `Order` column reports how far.
+preview's `Order consistency` column reports how closely it follows the order.
 
 | `--order-by` | Order |
 | --- | --- |
@@ -97,10 +97,11 @@ tie the earlier date wins; all-zero-byte groups use equal file weights. Several
 large files in one folder still yield a single date; the preview shows the
 folder's full date range beside it.
 
-The `Order` column shows `in order` or, for example, `33 units out of order, by
-up to 520.0 days`; with `name`, the distance is counted in positions. With
-`content-date`, a `Metadata` column counts the included files whose date came
-from content metadata, so unrecognized metadata shows up as a low count.
+`Order consistency` is a percentage: 100% fills the discs strictly in order;
+lower values mean more units out of order or larger departures, measured in
+positions for `name` and in time for the date orders. With `content-date`, a
+`Metadata` column counts the included files whose date came from content
+metadata, so unrecognized metadata shows up as a low count.
 
 ## Content dates (`--order-by content-date`)
 
@@ -138,7 +139,7 @@ The preview shows each unit's median and date range, plus a per-disc range.
 Ranges cover recognized image/video/audio files within each unit, using their
 resolved dates (including modification-time fallbacks); units without recognized
 media use all their files. The planner compares **unit medians**, not every
-individual media timestamp. Thus `in order` does not guarantee
+individual media timestamp. Thus 100% order consistency does not guarantee
 non-overlapping media ranges: an indivisible folder containing both 2017 and
 2024 videos still spans those years. Choose finer grouping if that is undesirable.
 
@@ -169,11 +170,12 @@ are accounted for in the available data budget. If no proposal qualifies, no
 files are moved. Deferral always leaves a suffix in fill order, never arbitrary
 earlier large items selected out in favor of later small ones.
 
-The preview compares disc count, included/deferred bytes, affected units and
-the maximum distance out of order. It can offer less included data for better
-order, or one fewer disc with more data deferred. A fixed blended order score
-weighs the affected-unit share (50%), average normalized distance (25%), and
-squared worst normalized distance (25%). There are no weight or shift knobs.
+The preview compares disc count, included/deferred bytes and order consistency.
+It can offer less included data for better order, or one fewer disc with more
+data deferred. Order consistency derives from a fixed blended score that weighs
+the affected-unit share (50%), average normalized distance (25%), and squared
+worst normalized distance (25%); only a plan without departures reaches 100%.
+There are no weight or shift knobs.
 
 Planning is a deterministic bounded heuristic, not an exhaustive optimizer.
 It compares sequential, order-first best-fit and size-first best-fit packing,

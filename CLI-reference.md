@@ -12,8 +12,8 @@ bd-archive prepare -s SOURCE -o OUTPUT [options]
 Plans and moves units into separate raw-disc sources after preview and a final
 `y/N` confirmation. Units fill the discs in name, modification-time or
 content-date order; folders use size-weighted date medians. The preview reports
-how far each plan departs from that order and, with content dates, how many
-files were dated from metadata. No stored plan, processing history, or automatic resume.
+each plan's order consistency and, with content dates, how many files were
+dated from metadata. No stored plan, processing history, or automatic resume.
 
 | Option | Default | Meaning |
 | --- | --- | --- |
