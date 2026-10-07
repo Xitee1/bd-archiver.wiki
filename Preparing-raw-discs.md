@@ -147,7 +147,7 @@ embedded streams. Scanning is read-only and no metadata cache or plan is saved.
 
 ## Three plans: efficient, balanced, ordered
 
-The preview always shows the same three rows, one per strategy:
+The preview always shows the same three plans, one block per strategy:
 
 | Plan | Strategy | Packing |
 | --- | --- | --- |
@@ -155,12 +155,13 @@ The preview always shows the same three rows, one per strategy:
 | 2 | `balanced` | Fills discs in order and backfills remaining gaps with later units that fit |
 | 3 | `ordered` | Never reorders: a new disc starts as soon as the next unit does not fit |
 
-Each row shows discs, included and deferred bytes, `Unused` (the data budget
-left on all discs before automatic recovery) and order consistency. A row may
-fall back to a more ordered packing when that needs no extra disc, so
+Each block lists the packing, discs, included and deferred bytes, `Unused` (the
+data budget left on all discs before automatic recovery) and order consistency.
+A plan may fall back to a more ordered packing when that needs no extra disc, so
 `efficient` never uses more discs than `balanced`, and `balanced` never more
-than `ordered`; rows can therefore be identical. Enter selects the first
-available plan.
+than `ordered`; plans can therefore be identical. Enter selects the first
+available plan. The preview then lists one block per disc with its data, free
+space and name or date range, followed by the deferred units.
 
 ## Full collections and continuing sessions
 
