@@ -1,8 +1,8 @@
 # Preparing raw discs
 
 `prepare` divides an incoming collection into ordinary, disc-sized source folders
-for raw creation. It plans the complete collection together, shows packing and
-ordering alternatives, and moves the selected files only after a final
+for raw creation. It plans the complete collection together, shows an
+efficient, a balanced and an ordered plan, and moves the selected files only after a final
 `y/N` confirmation. It does not burn, create recovery data, save a plan, or
 maintain a processing history.
 
@@ -10,7 +10,7 @@ maintain a processing history.
 
 ```bash
 bd-archive prepare -s /data/incoming -o /data/prepared -n Streams \
-  --group-by depth:2 --order-by content-date --max-last-free 5 -b 25025314816
+  --group-by depth:2 --order-by content-date --max-free 5 -b 25025314816
 ```
 
 The capacity is an example; use the writable byte count for your media. Omit
@@ -146,47 +146,63 @@ non-overlapping media ranges: an indivisible folder containing both 2017 and
 Metadata is read in bounded batches without decoding video/audio or extracting
 embedded streams. Scanning is read-only and no metadata cache or plan is saved.
 
+## Three plans: efficient, balanced, ordered
+
+The preview always shows the same three rows, one per strategy:
+
+| Plan | Strategy | Packing |
+| --- | --- | --- |
+| 1 | `efficient` | Fills discs by size, largest units first; order counts only where it costs no disc |
+| 2 | `balanced` | Fills discs in order and backfills remaining gaps with later units that fit |
+| 3 | `ordered` | Never reorders: a new disc starts as soon as the next unit does not fit |
+
+Each row shows discs, included and deferred bytes, `Unused` (the data budget
+left on all discs before automatic recovery) and order consistency. A row may
+fall back to a more ordered packing when that needs no extra disc, so
+`efficient` never uses more discs than `balanced`, and `balanced` never more
+than `ordered`; rows can therefore be identical. Enter selects the first
+available plan.
+
 ## Full collections and continuing sessions
 
-Without `--max-last-free`, every unit is included. The main proposal seeks fewer
-discs, then a better order at that disc count. Alternatives can use an
-additional disc to reduce disorder. Free space can be distributed across discs;
-equal fill is not the objective.
+Without `--max-free`, every unit is included and each strategy shows its plan
+for the complete collection.
 
-With `--max-last-free`, the last units in fill order may stay in the incoming
-source:
+With `--max-free`, the last units in fill order may stay in the incoming source
+so that every disc is filled:
 
 ```text
---max-last-free 5       at most 5 percent of the last disc's data budget unused
---max-last-free 500M    at most 500 decimal MB unused
---max-last-free 2G      at most 2 decimal GB unused
+--max-free 5       at most 5 percent of each disc's data budget unused
+--max-free 500M    at most 500 decimal MB unused on each disc
+--max-free 2G      at most 2 decimal GB unused on each disc
 ```
 
-Percentages may be 0–100, and decimal values such as `1.5G` are accepted. This
-limit applies only to the last disc in disc order, not every disc
-or average set utilization. It is checked before automatic recovery fills spare
-space. Fixed recovery, checksums, filesystem overhead and safety reservations
-are accounted for in the available data budget. If no proposal qualifies, no
-files are moved. Deferral always leaves a suffix in fill order, never arbitrary
-earlier large items selected out in favor of later small ones.
+Percentages may be 0–100, and decimal values such as `1.5G` are accepted. The
+limit applies to every disc of a plan, not only the last one. It is checked
+before automatic recovery fills spare space. Fixed recovery, checksums,
+filesystem overhead and safety reservations are accounted for in the available
+data budget. Each strategy keeps the longest prefix whose plan meets the limit;
+a strategy without such a prefix shows `no plan within the free-space limit`.
+`ordered` is affected most, because strict order leaves gaps that no cutoff can
+fill. If no strategy qualifies, no files are moved. Deferral always leaves a
+suffix in fill order, never arbitrary earlier large items selected out in favor
+of later small ones.
 
-The preview compares disc count, included/deferred bytes and order consistency.
-It can offer less included data for better order, or one fewer disc with more
-data deferred. Order consistency derives from a fixed blended score that weighs
-the affected-unit share (50%), average normalized distance (25%), and squared
-worst normalized distance (25%); only a plan without departures reaches 100%.
-There are no weight or shift knobs.
+Order consistency derives from a fixed blended score that weighs the
+affected-unit share (50%), average normalized distance (25%), and squared worst
+normalized distance (25%); only a plan without departures reaches 100%. There
+are no weight or shift knobs.
 
 Planning is a deterministic bounded heuristic, not an exhaustive optimizer.
-It compares sequential, order-first best-fit and size-first best-fit packing,
-plus bounded boundary moves/swaps. All prefix lengths are searched
-for up to 64 units; larger backlogs use sampled cutoffs, recent cutoffs and
-sequential disc boundaries. Conservative search weights and finite search
-can leave opportunities unused. Offered groups are measured separately with
-`mkisofs` before any move; optimistic estimates are refined without splitting
-units. At most three alternatives accompany the main proposal.
+`efficient` and `balanced` apply bounded boundary moves/swaps that reduce
+disorder without adding a disc. All prefix lengths are searched for up to 64
+units; larger backlogs use sampled cutoffs, recent cutoffs and sequential disc
+boundaries, and at most 64 candidate plans are measured per strategy.
+Conservative search weights and finite search can leave opportunities unused.
+Offered groups are measured separately with `mkisofs` before any move;
+optimistic estimates are refined without splitting units.
 
-Select a proposal, review its per-disc paths, name or date ranges and deferred paths,
+Select a plan, review its per-disc paths, name or date ranges and deferred paths,
 then answer the final confirmation. `n` or Enter exits without source/output
 changes. There is no `--dry-run`, `--move`, or `-y` bypass: the normal interactive
 invocation is also the preview.

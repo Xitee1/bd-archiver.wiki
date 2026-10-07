@@ -25,7 +25,7 @@ dated from metadata. No stored plan, processing history, or automatic resume.
 | `-r`, `--redundancy` | Automatic | Same recovery setting to use for raw creation; `none` disables it |
 | `--group-by` | `depth:1` | `depth:N` keeps each folder N levels below the source whole; `depth:inf` separates every file |
 | `--order-by` | `name` | `name` (relative path), `mtime` (modification time) or `content-date` (metadata date via ExifTool; modification time without one) |
-| `--max-last-free` | Off; include all | Permit deferring the last units in fill order; limit unused last-disc data budget with `5` (percent), `500M` or `2G` (decimal units) |
+| `--max-free` | Off; include all | Permit deferring the last units in fill order; limit the unused data budget on every disc with `5` (percent), `500M` or `2G` (decimal units) |
 
 There is no `--dry-run`, `--move`, or `-y`: decline the final confirmation to
 leave source and destination unchanged. See [Preparing raw discs](Preparing-raw-discs)

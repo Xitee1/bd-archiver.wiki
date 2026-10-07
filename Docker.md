@@ -78,7 +78,7 @@ mounts can force a copy even when the underlying device is the same.
 ```bash
 docker run --rm -it -v /data:/data bd-archiver:local \
   prepare -s /data/incoming -o /data/prepared -b 25025314816 \
-  --max-last-free 5
+  --max-free 5
 ```
 
 The command requires an interactive selection/confirmation; it has no `-y`
