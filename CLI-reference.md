@@ -22,7 +22,8 @@ dated from metadata. No stored plan, processing history, or automatic resume.
 | `-n`, `--name` | `Prepared` | Archive name used in printed follow-up commands |
 | `-b`, `--bytes` | Detected | Writable capacity in bytes |
 | `-D`, `--device` | Auto-detect | Drive for capacity detection |
-| `-r`, `--redundancy` | Automatic | Same recovery setting to use for raw creation; `none` disables it |
+| `-r`, `--redundancy` | Automatic | Same recovery setting as `create`: a whole percentage (`5`) or a fixed size per disc (`500M`, `2G`); `none` disables it |
+| `--reserve` | None | Keep part of every disc free for files added before `create`: `2` (percent), `50M` or `1G` |
 | `--group-by` | `depth:1` | `depth:N` keeps each folder N levels below the source whole; `depth:inf` separates every file |
 | `--order-by` | `name` | `name` (relative path), `mtime` (modification time) or `content-date` (metadata date via ExifTool; modification time without one) |
 | `--max-free` | Off; include all | Permit deferring the last units in fill order; limit the unused data budget on every disc with `5` (percent), `500M` or `2G` (decimal units) |
@@ -50,7 +51,7 @@ Prepares disc folders and shows a preview before confirmation. Raw mode is the d
 | `-w`, `--workdir` | `<output>/.bd-archive-work/` | Dedicated temporary storage |
 | `-D`, `--device` | Auto-detect | Drive for capacity detection |
 | `-b`, `--bytes` | Detected from disc | Manual capacity in bytes; no drive needed |
-| `-r`, `--redundancy` | Raw: automatic; DAR: `5` | Fixed percentage `0`–`100`; `0` or `none` disables PAR2 |
+| `-r`, `--redundancy` | Raw: automatic; DAR: `5` | Whole percentage `0`–`100` of the data, or a fixed size per disc (`500M`, `2G`); `0` or `none` disables PAR2 |
 | `-y`, `--yes` | Off | Build after the preview without asking |
 | `-h`, `--help` | — | Show mode-grouped help |
 

@@ -160,7 +160,8 @@ data budget left on all discs before automatic recovery) and order consistency.
 A plan may fall back to a more ordered packing when that needs no extra disc, so
 `efficient` never uses more discs than `balanced`, and `balanced` never more
 than `ordered`; plans can therefore be identical. Enter selects the first
-available plan. The prompt is skipped when the available plans are identical or
+available plan. `Free` states whether a disc's spare space is filled by
+automatic recovery or stays unused. The prompt is skipped when the available plans are identical or
 only one strategy produced a plan; a `Selected plan N` header names a chosen
 plan, and an `Automatically selected plan` header states why no choice was
 needed. The preview then lists one block per
@@ -220,11 +221,19 @@ during planning or generating PAR2. Sparse files require a temporary filesystem
 that supports their sizes; `TMPDIR` controls Python's temporary location.
 
 Use the same `-r` for preparation and creation: omitted means automatic,
-`-r 5` reserves fixed 5% recovery, and `-r none` disables it. Automatic planning
+`-r 5` reserves fixed 5% recovery, `-r 2G` reserves a fixed size per disc, and
+`-r none` disables it. Automatic planning
 reserves at least one recovery block, then creation uses remaining room for
 more recovery. The one-set-per-disc PAR2 layout permits at most 32,768 nonempty
 files per disc; a unit exceeding that bound must be regrouped or use no recovery.
 Discs with only empty contents require `-r none`.
+
+`--reserve` keeps part of every disc free for files you add to the prepared
+folders before `create`, for example `--reserve 50M` or `--reserve 2` (percent
+of the capacity). Planning, the free-space limit and the `Unused` and `Free`
+values exclude the reserve; the printed `create` commands keep the full
+capacity. Without a fixed `-r`, automatic recovery later uses whatever part of
+the reserve stays unused.
 
 Fixed recovery uses explicit block sizing shared with raw creation, including
 packet and file-block rounding. Sparse filesystem measurements reserve checksum

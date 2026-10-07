@@ -71,8 +71,11 @@ the estimate also influences which files are deferred.
 ## Recovery and sizing
 
 DAR defaults to `-r 5`. Recovery is generated separately for each data slice,
-so a damaged disc uses its own recovery files. Use a fixed percentage from
-1 through 100, or `-r 0` / `-r none` for SHA-512 only.
+so a damaged disc uses its own recovery files. Use a whole percentage from
+1 through 100, a fixed size per slice such as `-r 2G`, or `-r 0` / `-r none`
+for SHA-512 only. A fixed size applies to every slice including a smaller last
+one. It is written with explicit PAR2 block counts rounded down, so the amount
+stays within the request and falls short of it by less than one block.
 
 Slice sizing reserves space for the catalog, PAR2 and other metadata. The final
 folder is sized with `mkisofs -print-size`, including UDF/ISO9660 overhead,

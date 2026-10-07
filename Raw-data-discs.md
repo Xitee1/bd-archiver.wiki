@@ -33,6 +33,7 @@ recovery setting. Preparation stores no plan or history.
 | Omit `-r` | Allocate remaining capacity to PAR2, allowing for filesystem/metadata overhead and a safety margin |
 | `-r 5` | Request recovery data at 5% of source data |
 | `-r 1` through `-r 100` | Request a fixed integer percentage |
+| `-r 500M` or `-r 2G` | Request a fixed amount of recovery data (decimal MB or GB) |
 | `-r 0` or `-r none` | Write SHA-512 checksums, with no recovery files |
 
 Automatic recovery is allocated in whole blocks and bounded by PAR2 limits, so
@@ -40,7 +41,7 @@ some space can remain unused. It can use less than 1% redundancy. If no recovery
 block fits, creation stops; reduce the source size, use larger media or explicitly
 disable recovery. Raw recovery sizing accepts at most 32,768 non-empty files per disc, for both
 automatic and fixed recovery. Fixed recovery uses explicit source/recovery block
-counts; rounding to complete blocks can exceed the requested percentage slightly.
+counts; rounding to complete blocks can exceed the requested percentage or size slightly.
 Its preview measures recovery-size stand-ins before generating recovery data.
 
 PAR2 protects the contents of non-empty files. It does not protect empty files,
