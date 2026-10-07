@@ -10,9 +10,10 @@ bd-archive prepare -s SOURCE -o OUTPUT [options]
 ```
 
 Plans and moves units into separate raw-disc sources after preview and a final
-`y/N` confirmation. Dates come from content metadata via ExifTool, then file
-modification times; folders use size-weighted date medians. The preview reports
-fallbacks and media date ranges. No stored plan, processing history, or automatic resume.
+`y/N` confirmation. Units fill the discs in name, modification-time or
+content-date order; folders use size-weighted date medians. The preview reports
+how far each plan departs from that order and, with content dates, how many
+files were dated from metadata. No stored plan, processing history, or automatic resume.
 
 | Option | Default | Meaning |
 | --- | --- | --- |
@@ -23,7 +24,8 @@ fallbacks and media date ranges. No stored plan, processing history, or automati
 | `-D`, `--device` | Auto-detect | Drive for capacity detection |
 | `-r`, `--redundancy` | Automatic | Same recovery setting to use for raw creation; `none` disables it |
 | `--group-by` | `depth:1` | `depth:N` keeps each folder N levels below the source whole; `depth:inf` separates every file |
-| `--max-last-free` | Off; include all | Permit a newest deferred suffix; limit unused last-disc data budget with `5` (percent), `500M` or `2G` (decimal units) |
+| `--order-by` | `name` | `name` (relative path), `mtime` (modification time) or `content-date` (metadata date via ExifTool; modification time without one) |
+| `--max-last-free` | Off; include all | Permit deferring the last units in fill order; limit unused last-disc data budget with `5` (percent), `500M` or `2G` (decimal units) |
 
 There is no `--dry-run`, `--move`, or `-y`: decline the final confirmation to
 leave source and destination unchanged. See [Preparing raw discs](Preparing-raw-discs)

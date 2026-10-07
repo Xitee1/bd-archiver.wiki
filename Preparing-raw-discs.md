@@ -2,7 +2,7 @@
 
 `prepare` divides an incoming collection into ordinary, disc-sized source folders
 for raw creation. It plans the complete collection together, shows packing and
-chronology alternatives, and moves the selected files only after a final
+ordering alternatives, and moves the selected files only after a final
 `y/N` confirmation. It does not burn, create recovery data, save a plan, or
 maintain a processing history.
 
@@ -10,7 +10,7 @@ maintain a processing history.
 
 ```bash
 bd-archive prepare -s /data/incoming -o /data/prepared -n Streams \
-  --group-by depth:2 --max-last-free 5 -b 25025314816
+  --group-by depth:2 --order-by content-date --max-last-free 5 -b 25025314816
 ```
 
 The capacity is an example; use the writable byte count for your media. Omit
@@ -77,10 +77,35 @@ extensions, contact services, or change application metadata.
 Symbolic links, special files, line-break filenames and repeated hardlink names
 inside the source are rejected, as in raw creation.
 
-## Content dates and folder chronology
+## Choose the order
 
-Dates are read automatically with **ExifTool**, independently of the download
-application. For each file, preparation prefers a recognized recording/original
+`--order-by` decides the order in which units fill the discs. Disc 1 receives
+the first units in this order. A plan may depart from it to save a disc; the
+preview's `Order` column reports how far.
+
+| `--order-by` | Order |
+| --- | --- |
+| `name` (default) | By relative path, sorted case-sensitively |
+| `mtime` | By file modification time, oldest first |
+| `content-date` | By recording/release date from file metadata, read with ExifTool, oldest first; files without one use their modification time |
+
+With `mtime` and `content-date`, a folder takes the **size-weighted median**
+date of its files: sorted by date, the file at which half of the folder's bytes
+is reached decides. A file holding more than half of the folder's bytes, such as
+a video beside its small companion files, decides alone. At an exact half-weight
+tie the earlier date wins; all-zero-byte groups use equal file weights. Several
+large files in one folder still yield a single date; the preview shows the
+folder's full date range beside it.
+
+The `Order` column shows `in order` or, for example, `33 units out of order, by
+up to 520.0 days`; with `name`, the distance is counted in positions. With
+`content-date`, a `Metadata` column counts the included files whose date came
+from content metadata, so unrecognized metadata shows up as a low count.
+
+## Content dates (`--order-by content-date`)
+
+With `--order-by content-date`, dates are read with **ExifTool**, independently
+of the download application. For each file, preparation prefers a recognized recording/original
 content date, then a release date, then the file modification time. The preview
 counts metadata dates and modification-time fallbacks. Unsupported files, missing
 or invalid dates, and files ExifTool cannot parse use modification time; a failed
@@ -109,17 +134,11 @@ candidate or modification time. Explicit offsets are normalized to UTC; values
 without an offset are interpreted as UTC. Preview dates are displayed in UTC.
 Existing filesystem timestamps and embedded metadata are never rewritten.
 
-Each unit's ordering date is the **size-weighted median** of its file dates:
-large files carry more weight than small JSON/subtitle companions. At an exact
-half-weight tie the earlier date wins; all-zero-byte groups use equal file
-weights. This also handles several videos in one folder without letting the
-newest small file alone determine its position.
-
 The preview shows each unit's median and date range, plus a per-disc range.
 Ranges cover recognized image/video/audio files within each unit, using their
 resolved dates (including modification-time fallbacks); units without recognized
 media use all their files. The planner compares **unit medians**, not every
-individual media timestamp. Thus “no unit-center overlap” does not guarantee
+individual media timestamp. Thus `in order` does not guarantee
 non-overlapping media ranges: an indivisible folder containing both 2017 and
 2024 videos still spans those years. Choose finer grouping if that is undesirable.
 
@@ -129,11 +148,12 @@ embedded streams. Scanning is read-only and no metadata cache or plan is saved.
 ## Full collections and continuing sessions
 
 Without `--max-last-free`, every unit is included. The main proposal seeks fewer
-discs, then a better chronology at that disc count. Alternatives can use an
-additional disc to reduce overlap. Free space can be distributed across discs;
+discs, then a better order at that disc count. Alternatives can use an
+additional disc to reduce disorder. Free space can be distributed across discs;
 equal fill is not the objective.
 
-With `--max-last-free`, the newest units may stay in the incoming source:
+With `--max-last-free`, the last units in fill order may stay in the incoming
+source:
 
 ```text
 --max-last-free 5       at most 5 percent of the last disc's data budget unused
@@ -142,37 +162,37 @@ With `--max-last-free`, the newest units may stay in the incoming source:
 ```
 
 Percentages may be 0–100, and decimal values such as `1.5G` are accepted. This
-limit applies only to the last disc in chronological disc order, not every disc
+limit applies only to the last disc in disc order, not every disc
 or average set utilization. It is checked before automatic recovery fills spare
 space. Fixed recovery, checksums, filesystem overhead and safety reservations
 are accounted for in the available data budget. If no proposal qualifies, no
-files are moved. Deferral always leaves a newest suffix, never arbitrary old
-large items selected out in favor of newer small ones.
+files are moved. Deferral always leaves a suffix in fill order, never arbitrary
+earlier large items selected out in favor of later small ones.
 
 The preview compares disc count, included/deferred bytes, affected units and
-maximum time overlap. It can offer less included data for better chronology, or
-one fewer disc with more data deferred. A fixed blended chronology score weighs
-the affected-unit share (50%), average normalized time overlap (25%), and squared
-worst normalized overlap (25%). There are no chronology-weight or shift knobs.
+the maximum distance out of order. It can offer less included data for better
+order, or one fewer disc with more data deferred. A fixed blended order score
+weighs the affected-unit share (50%), average normalized distance (25%), and
+squared worst normalized distance (25%). There are no weight or shift knobs.
 
 Planning is a deterministic bounded heuristic, not an exhaustive optimizer.
-It compares chronological, age-first best-fit and size-first best-fit packing,
-plus bounded boundary moves/swaps. All chronological prefix lengths are searched
+It compares sequential, order-first best-fit and size-first best-fit packing,
+plus bounded boundary moves/swaps. All prefix lengths are searched
 for up to 64 units; larger backlogs use sampled cutoffs, recent cutoffs and
-chronological disc boundaries. Conservative search weights and finite search
+sequential disc boundaries. Conservative search weights and finite search
 can leave opportunities unused. Offered groups are measured separately with
 `mkisofs` before any move; optimistic estimates are refined without splitting
 units. At most three alternatives accompany the main proposal.
 
-Select a proposal, review its per-disc paths/date ranges and deferred paths,
+Select a proposal, review its per-disc paths, name or date ranges and deferred paths,
 then answer the final confirmation. `n` or Enter exits without source/output
 changes. There is no `--dry-run`, `--move`, or `-y` bypass: the normal interactive
 invocation is also the preview.
 
 ## Space, recovery and source changes
 
-Preparation needs `mkisofs` and `exiftool`; it also needs `dvd+rw-mediainfo`
-without `-b`. See [Installation](Installation) for package names.
+Preparation needs `mkisofs`, `exiftool` with `--order-by content-date`, and
+`dvd+rw-mediainfo` without `-b`. See [Installation](Installation) for package names.
 It uses metadata and temporary sparse stand-ins, without hashing the payload
 during planning or generating PAR2. Sparse files require a temporary filesystem
 that supports their sizes; `TMPDIR` controls Python's temporary location.

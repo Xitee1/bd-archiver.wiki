@@ -20,8 +20,9 @@ See [Multisession support and research](Multisession).
 ## Larger collections
 
 Use [`prepare`](Preparing-raw-discs) to divide a larger source into disc-sized
-folders first. It previews chronological packing alternatives, supports deferring
-the newest units, and moves the selected data after confirmation. Then run raw
+folders first. It previews packing alternatives in name, modification-time or
+content-date order, supports deferring the last units in that order, and moves
+the selected data after confirmation. Then run raw
 `create` separately for each resulting folder, using the same capacity and
 recovery setting. Preparation stores no plan or history.
 
