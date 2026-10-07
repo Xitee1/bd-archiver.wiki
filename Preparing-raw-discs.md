@@ -161,8 +161,9 @@ A plan may fall back to a more ordered packing when that needs no extra disc, so
 `efficient` never uses more discs than `balanced`, and `balanced` never more
 than `ordered`; plans can therefore be identical. Enter selects the first
 available plan. The prompt is skipped when the available plans are identical or
-only one strategy produced a plan; a `Selected plan` or `Automatically selected
-plan` header then names the plan in use. The preview then lists one block per
+only one strategy produced a plan; a `Selected plan N` header names a chosen
+plan, and an `Automatically selected plan` header states why no choice was
+needed. The preview then lists one block per
 disc with its data, free space and name or date range, followed by the deferred
 units.
 
