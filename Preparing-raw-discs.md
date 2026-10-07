@@ -94,8 +94,7 @@ date of its files: sorted by date, the file at which half of the folder's bytes
 is reached decides. A file holding more than half of the folder's bytes, such as
 a video beside its small companion files, decides alone. At an exact half-weight
 tie the earlier date wins; all-zero-byte groups use equal file weights. Several
-large files in one folder still yield a single date; the preview shows the
-folder's full date range beside it.
+large files in one folder still yield a single date.
 
 `Order consistency` is a percentage: 100% fills the discs strictly in order;
 lower values mean more units out of order or larger departures, measured in
@@ -135,7 +134,7 @@ candidate or modification time. Explicit offsets are normalized to UTC; values
 without an offset are interpreted as UTC. Preview dates are displayed in UTC.
 Existing filesystem timestamps and embedded metadata are never rewritten.
 
-The preview shows each unit's median and date range, plus a per-disc range.
+After a plan is selected, the preview shows a date range per disc.
 Ranges cover recognized image/video/audio files within each unit, using their
 resolved dates (including modification-time fallbacks); units without recognized
 media use all their files. The planner compares **unit medians**, not every
@@ -202,7 +201,7 @@ Conservative search weights and finite search can leave opportunities unused.
 Offered groups are measured separately with `mkisofs` before any move;
 optimistic estimates are refined without splitting units.
 
-Select a plan, review its per-disc paths, name or date ranges and deferred paths,
+Select a plan, review its per-disc sizes, name or date ranges and deferred paths,
 then answer the final confirmation. `n` or Enter exits without source/output
 changes. There is no `--dry-run`, `--move`, or `-y` bypass: the normal interactive
 invocation is also the preview.
