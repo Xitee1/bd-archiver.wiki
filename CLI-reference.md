@@ -22,7 +22,7 @@ fallbacks and media date ranges. No stored plan, processing history, or automati
 | `-b`, `--bytes` | Detected | Writable capacity in bytes |
 | `-D`, `--device` | Auto-detect | Drive for capacity detection |
 | `-r`, `--redundancy` | Automatic | Same recovery setting to use for raw creation; `none` disables it |
-| `--group-by` | `top-level` | `top-level`, `files`, or `depth:N` |
+| `--group-by` | `depth:1` | `depth:N` keeps each folder N levels below the source whole; `depth:inf` separates every file |
 | `--max-last-free` | Off; include all | Permit a newest deferred suffix; limit unused last-disc data budget with `5` (percent), `500M` or `2G` (decimal units) |
 
 There is no `--dry-run`, `--move`, or `-y`: decline the final confirmation to

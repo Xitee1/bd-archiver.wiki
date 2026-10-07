@@ -50,11 +50,19 @@ that manifest is separate from the stateless preparation workflow.
 
 ## Choose indivisible units
 
+`--group-by` decides what stays together on one disc. A unit is never split
+across discs, and relative paths are preserved.
+
 | `--group-by` | Unit |
 | --- | --- |
-| `top-level` (default) | Each direct subfolder, recursively; each loose root file separately |
-| `files` | Each file separately, including files in nested folders |
-| `depth:2` (or another positive depth) | Each folder at that depth, recursively; shallower files separately |
+| `depth:1` (default) | Each direct subfolder of the source, kept whole with everything inside; each file directly in the source separately |
+| `depth:2` (or another depth) | Each folder two levels below the source, kept whole; each file above that level separately |
+| `depth:inf` | Unlimited depth: each single file separately; folders are not kept together |
+
+For a layout such as `channel/video/files`, `depth:1` keeps each channel
+together, `depth:2` keeps each video with its companion files, and `depth:inf`
+lets companion files land on different discs. `depth:inf` behaves like
+`depth:N` with `N` beyond the deepest level of the source.
 
 Empty leaf directories are preserved as units when they are not already inside
 another unit. An entirely empty directory tree uses its newest directory mtime.
@@ -63,7 +71,7 @@ ordered by relative path.
 
 Units are never split silently. If one cannot fit including overhead and the
 chosen recovery setting, choose finer grouping, larger media, or a different
-recovery setting. `files` can separate videos and their external subtitles or
+recovery setting. `depth:inf` can separate videos and their external subtitles or
 other companion files. Preparation does not infer companion relationships from
 extensions, contact services, or change application metadata.
 Symbolic links, special files, line-break filenames and repeated hardlink names
