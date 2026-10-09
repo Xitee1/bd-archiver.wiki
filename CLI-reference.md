@@ -22,8 +22,7 @@ dated from metadata. No stored plan, processing history, or automatic resume.
 | `-n`, `--name` | `Prepared` | Archive name used in printed follow-up commands |
 | `-b`, `--bytes` | Detected | Writable capacity in bytes |
 | `-D`, `--device` | Auto-detect | Drive for capacity detection |
-| `-r`, `--redundancy` | Automatic | Same recovery setting as `create`: a whole percentage (`5`) or a fixed size per disc (`500M`, `2G`); `none` disables it |
-| `--reserve` | None | Keep part of every disc free for files added before `create`: `2` (percent), `50M` or `1G` |
+| `--reserve` | `5` (percent) | Keep part of every disc free: `2` (percent of the capacity), `50M`, `1G` or `0`. `create` fills it with PAR2 recovery data, so it decides the redundancy; files added before `create` use part of it |
 | `--group-by` | `depth:1` | `depth:N` keeps each folder N levels below the source whole; `depth:inf` separates every file |
 | `--order-by` | `name` | `name` (relative path), `mtime` (modification time) or `content-date` (metadata date via ExifTool; modification time without one) |
 | `--max-free` | Off; include all | Permit deferring the last units in fill order; limit the unused data budget on every disc with `5` (percent), `500M` or `2G` (decimal units) |

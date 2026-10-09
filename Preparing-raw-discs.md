@@ -28,7 +28,8 @@ prepared/
 ```
 
 Each folder preserves paths relative to the incoming source. Create and burn
-each separately, using the same capacity and redundancy chosen for preparation:
+each separately, using the same capacity chosen for preparation. Without `-r`,
+creation fills the space that preparation reserved with recovery data:
 
 ```bash
 bd-archive create -s /data/prepared/disc_0001 -n Streams-0001 \
@@ -70,8 +71,8 @@ Directory mtimes otherwise do not override file dates. Equal unit dates are
 ordered by relative path.
 
 Units are never split silently. If one cannot fit including overhead and the
-chosen recovery setting, choose finer grouping, larger media, or a different
-recovery setting. `depth:inf` can separate videos and their external subtitles or
+reserve, choose finer grouping, larger media or a smaller reserve.
+`depth:inf` can separate videos and their external subtitles or
 other companion files. Preparation does not infer companion relationships from
 extensions, contact services, or change application metadata.
 Symbolic links, special files, line-break filenames and repeated hardlink names
@@ -156,12 +157,13 @@ The preview always shows the same three plans, one block per strategy:
 | 3 | `ordered` | Never reorders: a new disc starts as soon as the next unit does not fit |
 
 Each block lists the packing, discs, included and deferred bytes, `Unused` (the
-data budget left on all discs before automatic recovery) and order consistency.
+data budget left on all discs, not counting the reserve) and order consistency.
 A plan may fall back to a more ordered packing when that needs no extra disc, so
 `efficient` never uses more discs than `balanced`, and `balanced` never more
 than `ordered`; plans can therefore be identical. Enter selects the first
-available plan. `Free` states whether a disc's spare space is filled by
-automatic recovery or stays unused. The prompt is skipped when the available plans are identical or
+available plan. `Free` is the space a disc keeps after its data, including the
+reserve: `create` fills it with recovery data, after any files you add. The
+prompt is skipped when the available plans are identical or
 only one strategy produced a plan; a `Selected plan N` header names a chosen
 plan, and an `Automatically selected plan` header states why no choice was
 needed. The preview then lists one block per
@@ -183,10 +185,9 @@ so that every disc is filled:
 ```
 
 Percentages may be 0–100, and decimal values such as `1.5G` are accepted. The
-limit applies to every disc of a plan, not only the last one. It is checked
-before automatic recovery fills spare space. Fixed recovery, checksums,
-filesystem overhead and safety reservations are accounted for in the available
-data budget. Each strategy keeps the longest prefix whose plan meets the limit;
+limit applies to every disc of a plan, not only the last one. The reserve,
+checksums, filesystem overhead and safety reservations are excluded from the
+data budget it applies to. Each strategy keeps the longest prefix whose plan meets the limit;
 a strategy without such a prefix shows `no plan within the free-space limit`.
 `ordered` is affected most, because strict order leaves gaps that no cutoff can
 fill. If no strategy qualifies, no files are moved. Deferral always leaves a
@@ -220,26 +221,31 @@ It uses metadata and temporary sparse stand-ins, without hashing the payload
 during planning or generating PAR2. Sparse files require a temporary filesystem
 that supports their sizes; `TMPDIR` controls Python's temporary location.
 
-Use the same `-r` for preparation and creation: omitted means automatic,
-`-r 5` reserves fixed 5% recovery, `-r 2G` reserves a fixed size per disc, and
-`-r none` disables it. Automatic planning
-reserves at least one recovery block, then creation uses remaining room for
-more recovery. The one-set-per-disc PAR2 layout permits at most 32,768 nonempty
-files per disc; a unit exceeding that bound must be regrouped or use no recovery.
-Discs with only empty contents require `-r none`.
+`prepare` has no `-r` option and creates no recovery data. Instead, `--reserve`
+keeps part of every disc free, by default 5% of the capacity; for example
+`--reserve 50M`, `--reserve 2` (percent) or `--reserve 0` to pack discs
+completely. The reserve serves two purposes:
 
-`--reserve` keeps part of every disc free for files you add to the prepared
-folders before `create`, for example `--reserve 50M` or `--reserve 2` (percent
-of the capacity). Planning, the free-space limit and the `Unused` and `Free`
-values exclude the reserve; the printed `create` commands keep the full
-capacity. Without a fixed `-r`, automatic recovery later uses whatever part of
-the reserve stays unused.
+- Raw `create` without `-r` fills whatever stays free with PAR2 recovery data,
+  so the reserve decides the redundancy of the finished disc. A completely
+  packed disc gets almost no recovery data.
+- Files you add to the prepared folders before `create` use part of the
+  reserve first; the recovery data takes what remains.
 
-Fixed recovery uses explicit block sizing shared with raw creation, including
-packet and file-block rounding. Sparse filesystem measurements reserve checksum
-text, recovery, one 32-KiB README allowance and the 1-MiB end margin, with write
-size rounded to 32 KiB. Later changes to recovery, description or contents may
-change what fits; `create` always performs its final size checks.
+Planning, the free-space limit and the `Unused` values exclude the reserve; the
+per-disc `Free` values include it, and the printed `create` commands keep the
+full capacity. Passing a fixed `-r` to `create` is still possible, but
+preparation no longer guarantees that it fits; `create` checks the final size,
+and a larger reserve makes room.
+
+Sparse filesystem measurements reserve checksum text, the PAR2 index with one
+recovery block, one 32-KiB README allowance and the 1-MiB end margin, with write
+size rounded to 32 KiB. The one-set-per-disc PAR2 layout permits at most 32,768
+nonempty files per disc; a unit exceeding that bound must be regrouped. Empty
+files and directories are planned together with non-empty data; a source
+containing only empty files yields `create` commands with `-r none`. Later
+changes to description or contents may change what fits; `create` always
+performs its final size checks.
 
 A quick, silent destination-space check uses existing file sizes before moving
 and is repeated after confirmation. Same-filesystem renames do not require a
