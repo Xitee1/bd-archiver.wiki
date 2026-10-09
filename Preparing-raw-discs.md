@@ -163,14 +163,14 @@ discs; `Free (total)` is their sum, the space `create` can fill with recovery da
 A plan may fall back to a more ordered packing when that needs no extra disc, so
 `efficient` never uses more discs than `balanced`, and `balanced` never more
 than `ordered`; plans can therefore be identical. Enter selects the first
-available plan. `Free` is the space a disc keeps after its data, including the
-reserve: `create` fills it with recovery data, after any files you add. The
+available plan. The
 prompt is skipped when the available plans are identical or
 only one strategy produced a plan; a `Selected plan N` header names a chosen
 plan, and an `Automatically selected plan` header states why no choice was
 needed. The preview then lists one block per
-disc with its data, free space and name or date range, followed by the deferred
-units.
+disc with its data, the same three free-space lines for that disc and its name
+or date range, followed by the deferred units. `create` fills a disc's
+`Free (total)` with recovery data, after any files you add.
 
 ## Full collections and continuing sessions
 
@@ -236,8 +236,8 @@ every disc free, by default 5% of the capacity; for example `-r 50M`, `-r 2`
   with a fixed `-r` or `-r none` at `create`.
 
 Planning, the free-space limit and `Free (unused)` exclude the reserve;
-`Free (total)` and the per-disc `Free` values include it, and the printed
-`create` commands keep the full capacity. Passing a fixed `-r` to `create` is still possible, but
+`Free (total)` includes it, and the printed `create` commands keep the full
+capacity. Passing a fixed `-r` to `create` is still possible, but
 preparation no longer guarantees that it fits; `create` checks the final size,
 and a larger reserve makes room.
 
