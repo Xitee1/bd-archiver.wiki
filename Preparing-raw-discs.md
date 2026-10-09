@@ -248,12 +248,14 @@ copies; insufficient space is reported before the first move. Free space is
 not reserved, and concurrent allocation or filesystem metadata can still cause
 an I/O error.
 
-Same-filesystem moves use exclusive renames. Cross-filesystem moves copy to a
-temporary location, verify contents, persist the copy, and publish it before
-removing unchanged originals. Existing targets are never overwritten.
-Permissions and mtimes are retained. An EXDEV result between separate mounts
-also uses the copy path, even when device IDs match; space is checked again for
-that unit.
+Same-filesystem moves use exclusive renames (`RENAME_NOREPLACE`). Filesystems
+without rename flag support, such as NFS, reject the flag with EINVAL; those
+moves then use a plain rename after checking that the target does not exist.
+Cross-filesystem moves copy to a temporary location, verify contents, persist
+the copy, and publish it before removing unchanged originals. Existing targets
+are never overwritten. Permissions and mtimes are retained. An EXDEV result
+between separate mounts also uses the copy path, even when device IDs match;
+space is checked again for that unit.
 
 Keep selected units unchanged during preparation. They are rechecked after
 the prompt and before moving; cross-filesystem copies are checked again before
