@@ -221,16 +221,17 @@ It uses metadata and temporary sparse stand-ins, without hashing the payload
 during planning or generating PAR2. Sparse files require a temporary filesystem
 that supports their sizes; `TMPDIR` controls Python's temporary location.
 
-`prepare` has no `-r` option and creates no recovery data. Instead, `--reserve`
-keeps part of every disc free, by default 5% of the capacity; for example
-`--reserve 50M`, `--reserve 2` (percent) or `--reserve 0` to pack discs
-completely. The reserve serves two purposes:
+`prepare` creates no recovery data. Its `-r`/`--reserve` option keeps part of
+every disc free, by default 5% of the capacity; for example `-r 50M`, `-r 2`
+(percent) or `-r 0` to pack discs completely. The reserve serves three purposes:
 
 - Raw `create` without `-r` fills whatever stays free with PAR2 recovery data,
   so the reserve decides the redundancy of the finished disc. A completely
   packed disc gets almost no recovery data.
 - Files you add to the prepared folders before `create` use part of the
   reserve first; the recovery data takes what remains.
+- Space you want to leave unused on the physical disc on purpose, together
+  with a fixed `-r` or `-r none` at `create`.
 
 Planning, the free-space limit and the `Unused` values exclude the reserve; the
 per-disc `Free` values include it, and the printed `create` commands keep the
