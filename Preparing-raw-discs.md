@@ -156,8 +156,10 @@ The preview always shows the same three plans, one block per strategy:
 | 2 | `balanced` | Fills discs in order and backfills remaining gaps with later units that fit |
 | 3 | `ordered` | Never reorders: a new disc starts as soon as the next unit does not fit |
 
-Each block lists the packing, discs, included and deferred bytes, `Unused` (the
-data budget left on all discs, not counting the reserve) and order consistency.
+Each block lists the packing, discs, included and deferred bytes, three
+free-space lines and order consistency. `Free (unused)` is the data budget left
+on all discs, not counting the reserve; `Free (reserve)` is the reserve of all
+discs; `Free (total)` is their sum, the space `create` can fill with recovery data.
 A plan may fall back to a more ordered packing when that needs no extra disc, so
 `efficient` never uses more discs than `balanced`, and `balanced` never more
 than `ordered`; plans can therefore be identical. Enter selects the first
@@ -233,9 +235,9 @@ every disc free, by default 5% of the capacity; for example `-r 50M`, `-r 2`
 - Space you want to leave unused on the physical disc on purpose, together
   with a fixed `-r` or `-r none` at `create`.
 
-Planning, the free-space limit and the `Unused` values exclude the reserve; the
-per-disc `Free` values include it, and the printed `create` commands keep the
-full capacity. Passing a fixed `-r` to `create` is still possible, but
+Planning, the free-space limit and `Free (unused)` exclude the reserve;
+`Free (total)` and the per-disc `Free` values include it, and the printed
+`create` commands keep the full capacity. Passing a fixed `-r` to `create` is still possible, but
 preparation no longer guarantees that it fits; `create` checks the final size,
 and a larger reserve makes room.
 
