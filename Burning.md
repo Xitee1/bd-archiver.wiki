@@ -63,6 +63,57 @@ verification result; successful completion and post-burn verification still
 matter. Initial drive preparation can delay the first status update, and time
 estimates may fluctuate during startup and speed changes.
 
+## Ring buffer
+
+growisofs keeps a ring buffer in RAM between the source and the drive. Its own
+default is 32 MiB, which covers about two seconds at 4× BD speed. bd-archive
+deliberately requests **512 MiB** by default: a successfully burned disc matters
+more than anything else, every failed burn costs a disc, and 1 GB of RAM costs
+next to nothing today.
+
+The buffer bridges pauses in reading the source. When the source stops
+delivering for longer than the buffer lasts, the drive's own buffer runs empty
+as well (RBU and UBU at 0%, speed at 0.0x). Drives bridge short pauses, but
+after a longer stall the drive can refuse the next write with
+`INVALID ADDRESS FOR WRITE`, which ends the burn and wastes the disc. See
+[Troubleshooting](Troubleshooting).
+
+Raise the buffer the slower or less reliable the source storage is, for
+example a NAS with hard disks, or a disk that is busy with other work during
+the burn:
+
+```bash
+bd-archive burn -i /data/photos-gen1 --buffer 1G
+```
+
+`SIZE` is a whole number of MiB, or a size with an `M` or `G` suffix (MiB or
+GiB), from `1M` to `64G`. growisofs allocates ring buffers in powers of two, so
+the value is rounded up accordingly; the effective size is logged before the
+burn (`Ring buffer: 512 MiB`). growisofs itself halves a buffer that does not
+fit into a fraction of the physical memory. Approximate pause coverage:
+
+| Buffer | 2× (9 MB/s) | 4× (18 MB/s) | 6× (27 MB/s) |
+| --- | --- | --- | --- |
+| 32 MiB (growisofs default) | 4 s | 2 s | 1 s |
+| 512 MiB (bd-archive default) | 60 s | 30 s | 20 s |
+| 1 GiB | 120 s | 60 s | 40 s |
+
+growisofs fills the whole buffer before the first write, so the burn starts
+once the source has delivered that much data. A larger buffer evens out pauses;
+it does not help when the source stays slower than the drive for longer than
+the buffer lasts. Repeat a custom size when resuming a set.
+
+### Memory locking
+
+growisofs locks its memory against swapping when it can raise its
+locked-memory limit (`RLIMIT_MEMLOCK`) to 48 MiB. A hard limit between 48 MiB
+and the buffer size would then make the buffer allocation fail before any
+write. bd-archive therefore sets the limit in the growisofs process only:
+where the hard limit covers the buffer plus 64 MiB, or is unlimited, the soft
+limit is raised to it and the whole buffer is locked; otherwise the hard limit
+is lowered so growisofs skips locking and the buffer stays pageable. No system
+setting is changed. Running as root locks the buffer regardless of limits.
+
 ## Write command timeout
 
 Every burn uses a bundled native helper to give drive write commands a minimum

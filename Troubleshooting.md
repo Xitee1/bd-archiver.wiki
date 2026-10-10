@@ -76,6 +76,35 @@ Close applications using the drive, such as ripping or burning programs. The
 burn command offers a retry; optional `lsof` can identify holders of the optical
 or associated SCSI device. The program does not close other applications for you.
 
+## Burn stalls and fails with INVALID ADDRESS FOR WRITE
+
+Typical growisofs output before the failure: the written byte count stops
+changing for several seconds while the status shows `@0.0x`, `RBU 0.0%` and
+`UBU 0.0%`, then:
+
+```text
+:-[ WRITE@LBA=...h failed with SK=5h/INVALID ADDRESS FOR WRITE]: Invalid argument
+:-( write failed: Invalid argument
+```
+
+The source stopped delivering data (`RBU 0.0%`), the drive's buffer ran empty
+(`UBU 0.0%`), and after the stall the drive no longer accepted the write
+position. growisofs waits for data without limit; the refusal comes from the
+drive. The session is closed at that point and the disc is unusable: burn the
+image again on fresh media with `--start N`.
+
+Fix the source, not the drive: raise the ring buffer, for example
+`--buffer 1G`, when the source is a NAS, a hard disk busy with other work or
+another slow or unreliable storage; copy the prepared folders or images to
+local, idle storage before burning; keep the source free of other heavy I/O
+during the burn. A lower speed (`-S`) stretches the buffer but does not bridge
+a pause longer than the buffer lasts. See [Burning](Burning).
+
+If growisofs instead stops at startup with `unable to anonymously mmap`, the
+buffer could not be allocated: lower `--buffer`, or raise the locked-memory
+hard limit (`ulimit -Hl`) if it lies between 48 MiB and the buffer size on a
+system where bd-archive cannot adjust it.
+
 ## Write timeout or timeout helper activation failure
 
 `burn` gives write commands at least 180 seconds by default. Use

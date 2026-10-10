@@ -43,7 +43,9 @@ code being built.
 The Dockerfile compiles the burn-timeout helper in a separate build stage and
 installs the platform wheel in the runtime image. The final image needs no C
 compiler, and no additional host library or timeout setting is required.
-The same `burn --write-timeout SECONDS` option and default of 180 seconds apply.
+The same `burn --write-timeout SECONDS` option and default of 180 seconds apply,
+as do `burn --buffer SIZE` and its 512 MiB default; the container needs that
+much free memory for the ring buffer.
 Normal drive-access and mounting requirements below still apply.
 
 ## Prepare archives without a drive

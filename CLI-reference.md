@@ -108,6 +108,7 @@ bd-archive burn -i OUTPUT [options]
 | `-D`, `--device` | Auto-detect | Burner device |
 | `-S`, `--speed` | Drive/tool maximum | Requested speed multiplier, such as `4` |
 | `--write-timeout SECONDS` | `180` | Minimum timeout per drive write command; integer 1–86400; longer existing timeouts are preserved |
+| `--buffer SIZE` | `512M` | Ring buffer between source and drive: MiB, or a size with `M`/`G` suffix, 1M–64G, rounded up to a power of two; raise it for slow or unreliable source storage such as a NAS with hard disks |
 | `--start` | `1` | First disc number to burn; must be within the disc set |
 | `--no-verify` | Off | Skip post-burn verification |
 | `--skip-fit-check` | Off | Disable both too-small and oversized-media checks |
