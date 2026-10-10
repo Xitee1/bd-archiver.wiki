@@ -111,12 +111,11 @@ bd-archive burn -i OUTPUT [options]
 | `--buffer SIZE` | `512M` | Ring buffer between source and drive: MiB, or a size with `M`/`G` suffix, 1M–64G, rounded up to a power of two; raise it for slow or unreliable source storage such as a NAS with hard disks |
 | `--start` | `1` | First disc number to burn; must be within the disc set |
 | `--no-verify` | Off | Skip post-burn verification |
-| `--verify-device DEVICE\|auto` | Burner | Verify in another drive (tray of the burner stays open, passive wait for a manual insert), or `auto`: watch all drives through the udev database and verify where the disc with the burned volume label appears |
-| `--no-close-tray` | Off | Do not close the burner's tray after burning; implied by `--verify-device DEVICE` |
+| `--no-close-tray` | Off | Do not close the burner's tray after burning, so the disc can be moved to another drive for verification |
 | `--skip-fit-check` | Off | Disable both too-small and oversized-media checks |
 
-`burn` has no `--workdir`. `--verify-device` and `--no-close-tray` are rejected
-together with `--no-verify`. See [Burning](Burning) for resume, cancellation and
+`burn` has no `--workdir`. `--no-close-tray` is rejected together with
+`--no-verify`. See [Burning](Burning) for resume, cancellation and
 [verifying in another drive](Burning#verify-in-another-drive).
 
 ## verify

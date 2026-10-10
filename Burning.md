@@ -39,10 +39,11 @@ findings and alternatives considered.
 3. For folders, `growisofs` runs mkisofs with the same filesystem options and
    writes the stream directly to the disc. For ISOs it copies existing bytes.
    No intermediate ISO is written when burning folders.
-4. The tray ejects; the tool attempts to close it and waits for the disc to return.
-   With `--no-close-tray` or another verify drive, it only waits (see below).
-5. The disc is mounted and verified. Only an **OK** result completes this step.
-6. The verified disc is ejected from the verify drive and the next one is requested.
+4. The tray ejects; the tool attempts to close it (unless `--no-close-tray`) and
+   waits for the burned disc in any drive.
+5. The disc is mounted and verified in the drive where it was found. Only an
+   **OK** result completes this step.
+6. The verified disc is ejected and the next one is requested.
 
 Slim drives may require you to push the tray in. Waiting for the disc to return
 has no hard timeout. Once the disc is ready, mounting is retried for up to
@@ -50,37 +51,32 @@ has no hard timeout. Once the disc is ready, mounting is retried for up to
 
 ## Verify in another drive
 
-With several drives, the burned disc can be verified in a different drive than
-the burner, for example to insert the next blank disc into the burner while the
-previous one verifies elsewhere.
+The burned disc is recognized by its volume label in whichever drive it is
+loaded, regardless of how many drives are connected. You can therefore move it
+to another drive for verification and insert the next blank disc into the burner
+meanwhile. The next insert-disc prompt is still for the burner; if the blank disc
+is already inserted, confirm the prompt.
+
+- **Burner:** whenever it reports a newly loaded disc, its volume label is read
+  once. A blank disc has no label and is not mistaken for the burned one.
+- **Other drives:** they are watched only through the udev database
+  (`/run/udev/data`), where udev records the filesystem label of every medium it
+  detects. Reading these records sends no command to any drive, so a drive that
+  is burning in another process is not disturbed. Only the drive that reports the
+  burned label receives readiness checks before mounting. A drive that already
+  held a disc with the same label before the burn started is ignored until a
+  different disc (or none) is detected in it. Without the udev database (for
+  example in some containers), only the burner is watched; the tool says so at
+  the start.
+
+A tray-load burner closes its tray after burning, which would pull the disc back
+in. To move discs from such a burner, add `--no-close-tray`:
 
 ```bash
-# fixed verify drive
-bd-archive burn -i /data/photos-gen1 -D /dev/sr0 --verify-device /dev/sr1
-# any drive, detected by volume label
-bd-archive burn -i /data/photos-gen1 -D /dev/sr0 --verify-device auto --no-close-tray
+bd-archive burn -i /data/photos-gen1 -D /dev/sr0 --no-close-tray
 ```
 
-- **`--verify-device /dev/srN`**: the burner's tray is never closed. The tool
-  waits passively until `/dev/srN` reports a loaded disc, then verifies there.
-  The same device as `-D` behaves like the default.
-- **`--verify-device auto`**: all drives, including the burner, are watched
-  through the udev database (`/run/udev/data`). udev records the filesystem
-  label of every medium it detects; reading these records sends no command to
-  any drive, so a drive that is burning in another process is not disturbed.
-  The disc is verified in the first drive that reports the burned volume label.
-  Only that drive receives readiness checks before mounting. A drive that
-  already held a disc with the same label before the burn started is ignored
-  until a different disc (or none) is detected in it. The burner's tray is still
-  closed as in the default, so a tray-load burner verifies its own disc; add
-  `--no-close-tray` to move the disc to another drive. `auto` requires udev and
-  kernel media-change detection, which is enabled on common desktop systems.
-- **`--no-close-tray`**: no close-tray command is sent after burning; the
-  burner only waits for a manual insert. Use it with a tray-load burner when you
-  move discs to another drive.
-
-The next insert-disc prompt is still for the burner. If the blank disc is
-already inserted, confirm the prompt.
+Slim drives cannot close their tray, so the option makes no difference there.
 
 ## Burn progress
 
