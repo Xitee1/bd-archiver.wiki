@@ -131,7 +131,8 @@ to system permissions or global settings. See [Installation](Installation).
 
 After burning, eject/reload lets the kernel recognize the changed medium. Push
 a slim-drive tray in manually. Once loaded, the tool retries mounting before
-offering another prompt.
+offering another prompt. With `--verify-device`, the tool waits for the disc in
+the verify drive (or, with `auto`, for its volume label in any drive) instead.
 
 ISO operations need udisks2, D-Bus and the required Polkit permission. Physical
 mounts first try `mount`, then `udisksctl` if available. Headless sessions and
