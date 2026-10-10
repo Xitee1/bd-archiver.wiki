@@ -206,10 +206,11 @@ Planning is a deterministic bounded heuristic, not an exhaustive optimizer.
 disorder without adding a disc. With `--max-free`, plans that meet the limit
 are preferred over plans with fewer discs that miss it, and moves/swaps never
 turn a plan that meets the limit into one that misses it. `efficient`
-additionally searches each cutoff for a plan whose every disc meets the limit:
-exactly for up to 200 units, bounded at 20,000 search steps per cutoff, fewest
-discs first. This finds tight packings, such as three nearly full discs, that
-size-first packing misses. All prefix lengths are searched for up to 64
+additionally searches each cutoff for the most ordered plan whose every disc
+meets the limit, fewest discs first: exactly for up to 200 units within 20,000
+search steps per cutoff, otherwise the best plan found within those steps. This
+finds tight packings, such as three nearly full discs, that size-first packing
+misses. All prefix lengths are searched for up to 64
 units; larger backlogs use sampled cutoffs, recent cutoffs and sequential disc
 boundaries, and at most 64 candidate plans are measured per strategy.
 Conservative search weights and finite search can leave opportunities unused.
