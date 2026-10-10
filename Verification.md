@@ -34,21 +34,38 @@ and repeated seeks on optical drives. This also applies to post-burn checks
 and verification of folders and ISO images. Files are processed individually;
 this does not guarantee strictly increasing physical sector order.
 
-During the PAR2 source-file scan, the progress line includes estimated average
-throughput and remaining scan time, for example:
+During the PAR2 source-file scan, one live line shows the aggregate scan
+percentage, the estimated average throughput, the remaining scan time and the
+file currently being read, for example:
 
 ```text
-Scanning: 17.6%  |  34.2 MiB/s  |  ETA 19m08s
+Scanning: 17.6%  |  34.2 MiB/s  |  ETA 19m08s  |  disc_0001/channels/UC0s46sfQ…/tPbN5XSTOjs.mkv
 ```
+
+Intact files produce no output of their own. Damaged, missing and unreadable
+files are each reported once on a permanent line above the live line, with the
+path relative to the disc root:
+
+```text
+[WARN]  photos/2024/IMG_0001.jpg - damaged (found 3 of 17 blocks)
+[WARN]  photos/2024/IMG_0002.jpg - missing
+[WARN]  photos/2024/IMG_0003.jpg - unreadable (Input/output error)
+Scanning: 94.9%  |  24.6 MiB/s  |  ETA 1m36s  |  photos/2024/IMG_0004.jpg
+```
+
+PAR2's own summary (`Repair is required.`, block counts) and the final result
+line still follow the scan. The file name is shortened in the middle to fit the
+terminal width; PAR2 itself already shortens names longer than 56 characters.
 
 These estimates use PAR2's reported data size, aggregate scan percentage and
 elapsed source-scan time; they require no additional payload reads. The ETA
 covers the source scan, not recovery-packet loading or the entire verification
 command. Damaged/missing files or changing drive speed can affect accuracy.
-Estimates appear after measurable progress; separate extra-file scans retain
-PAR2's own output. This display also applies to post-burn PAR2 verification.
-Terminals update in place; redirected scan logs update at most every five
-seconds, plus completion. Repair output is unchanged.
+Estimates appear after measurable progress; separate extra-file scans show the
+live line without estimates. This display also applies to post-burn PAR2
+verification. Terminals update in place; redirected scan logs update at most
+every five seconds, plus completion, list problem files the same way and do not
+show the file being read. Repair output is unchanged.
 
 Without PAR2:
 
