@@ -234,8 +234,8 @@ Keep prepared folders/images until burning and verification are complete and you
 your restore workflow. Keep DAR catalogs and checksum sidecars in your regular
 backup for future incrementals.
 
-The current command prints a broad `rm -rf <output>` cleanup suggestion. That
-would also remove local catalogs. Review the output's contents before any
-cleanup; burning itself does not delete the images or catalogs.
+The final summary states that the files are still in the input directory.
+Burning never deletes disc folders, images or catalogs. Review the output's
+contents before removing anything yourself; it can also hold local DAR catalogs.
 
 See also: [Verification](Verification) · [Troubleshooting](Troubleshooting)
