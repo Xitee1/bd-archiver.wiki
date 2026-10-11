@@ -120,7 +120,7 @@ embedded streams. Scanning is read-only and no metadata cache or plan is saved.
 
 The preview always shows the same three plans, one block per strategy:
 
-| Plan | Strategy | Packing |
+| Plan | Strategy | Method |
 | --- | --- | --- |
 | 1 | `efficient` | Fills discs by size, largest units first; order counts only where it costs no disc |
 | 2 | `balanced` | Fills discs in order and backfills remaining gaps with later units that fit |
@@ -131,6 +131,7 @@ holding the earliest unit in fill order. Each block lists:
 
 | Line | Meaning |
 | --- | --- |
+| `Method` | How the strategy fills the discs, as in the table above |
 | `Units` | Units on this disc |
 | `Data` | Data of the units on this disc |
 | `Name range` / `Date range` | First and last unit by name, or the media date range (UTC) |
