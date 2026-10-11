@@ -49,15 +49,14 @@ calls `dvd+rw-mediainfo`, and ISO mounting calls `udisksctl`. If your distributi
 packages these differently, install packages providing those commands.
 `mount`, `umount` and `eject` must also be available for physical-disc operations.
 `lsof` is optional and improves diagnostics for a busy drive.
-`exiftool` is required only for `prepare --order-by content-date`, where it reads
+`exiftool` is required only for `create --order-by content-date`, where it reads
 content dates without changing media files or filesystem timestamps.
 
 #### Minimal dependencies by operation
 
 | Operation | Required external commands |
 | --- | --- |
-| `prepare` | `mkisofs`; `exiftool` with `--order-by content-date`; `dvd+rw-mediainfo` unless `-b` is given; no PAR2 execution |
-| `create` / `create -m raw` | `mkisofs`; `par2` unless `-r 0`; `dvd+rw-mediainfo` unless `-b` is given |
+| `create` / `create -m raw` | `mkisofs`; `par2` unless `-r 0`; `exiftool` with `--order-by content-date`; `dvd+rw-mediainfo` unless `-b` is given |
 | `create -m dar` | `dar`, `mkisofs`, `dvd+rw-mediainfo`; `par2` unless `-r 0` |
 | DAR creation with `--pack-with` | The above plus `udisksctl` only for ISO input; folders need no mounting tool |
 | `burn` | `growisofs`, `dvd+rw-mediainfo`; `mkisofs` for folder input; post-burn verification also needs `par2` if the disc has PAR2 |
@@ -149,7 +148,7 @@ Without `-D`, the tool looks for `/sys/block/sr*` devices. It uses the only driv
 asks you to choose if there are several, and fails if none are found. An explicit
 device must exist and be a block device.
 
-Use `-D /dev/sr0` with `prepare`, `create`, `burn` and `extract`. For `verify`, the device is
+Use `-D /dev/sr0` with `create`, `burn` and `extract`. For `verify`, the device is
 positional: `bd-archive verify /dev/sr0`. For creation without a drive, pass the
 writable capacity in bytes with `-b`.
 

@@ -8,10 +8,9 @@ output; `-w` selects working storage. By default, work lives under
 
 | Operation | Persistent output | Temporary storage |
 | --- | --- | --- |
-| Raw source `prepare` | Moved source files in separate disc folders; same-filesystem renames need no second payload allocation, cross-filesystem copies need destination space | Sparse filesystem/recovery stand-ins for sizing; verified copy staging for cross-filesystem moves |
-| Raw folder creation | Independent files, using shared data blocks where reflinks are supported, plus recovery and metadata | Recovery and metadata before transfer; no extra payload staging copy |
+| Raw folder creation | One disc folder: reflinks or hardlinks need no second payload allocation on the source filesystem; other files need space for verified copies; plus attachments, recovery and metadata | Sparse filesystem/recovery stand-ins for planning |
 | DAR folder creation | All disc folders, burn manifest, isolated catalog and sidecars | All DAR slices and recovery are created before folder assembly |
-| Raw `--iso` | One ISO containing payload, recovery and metadata | Recovery files and metadata |
+| Raw `--iso` | One ISO containing payload, recovery and metadata | The disc tree (reflinks, hardlinks or copies) plus recovery and metadata, removed after the ISO is written |
 | DAR `--iso` | All ISOs, catalog and sidecars | All slices/recovery plus one ISO under construction during assembly |
 | DAR restoration | Restored files and chain marker; corruption report if needed | All collected slices/catalogs; PAR2 fetched for damaged slices |
 
@@ -29,13 +28,18 @@ image under construction, catalogs and a margin. Each slice and its recovery
 are removed from scratch after its ISO is complete. For separate filesystems,
 allow the full scratch archive on one and the complete images on the other.
 
-Raw folder creation and packing try a Linux `FICLONE` reflink for each file that
-needs copying. On a compatible filesystem (including Btrfs), source and output
-initially share data blocks. They are separate files: later writes to either
-allocate private blocks for the affected data. Source and destination must
-support cloning between them; different filesystems and unsupported file
-configurations fall back to the normal copy path. Permission, I/O and storage
-errors are reported rather than hidden by a fallback.
+Raw creation builds the disc folder from the selected units with a Linux
+`FICLONE` reflink per file, otherwise a hardlink on the same filesystem,
+otherwise a verified copy; attachments use a reflink or a verified copy. DAR
+packing tries a reflink for each file that needs copying, otherwise a normal
+copy. On a compatible filesystem (including Btrfs), reflinked source and output
+files initially share data blocks. They are separate files: later writes to
+either allocate private blocks for the affected data. A hardlink is the same
+file under a second name. Source and destination must support cloning or
+linking between them; different filesystems and unsupported file
+configurations fall back to copying. Permission, I/O and storage errors are
+reported rather than hidden by a fallback. See
+[Raw data discs](Raw-data-discs#how-the-disc-folder-is-built).
 
 Packing keeps the original folder/ISO. Folder-to-folder packing can use reflinks;
 a loop-mounted ISO normally requires copying its old payload to the output
@@ -43,10 +47,10 @@ filesystem. Account for a full copy when reflinks are unavailable, and for
 additional copy-on-write allocation if either file changes later. Compression
 ratios are estimates. Reflinks do not reduce the bytes needed on the optical disc.
 
-Each prepared disc reports `reflinked`, `copied` and `moved` byte totals. These
-are logical file sizes by transfer method, not measurements of SSD writes or
-physical space savings. Reflinks preserve permissions and mtimes. This optimization
-applies to folder preparation, without changing ISO creation or restore staging.
+Each raw disc reports `reflinked`, `hardlinked` and `copied` byte totals; DAR
+discs report `reflinked`, `copied` and `moved`. These are logical file sizes by
+transfer method, not measurements of SSD writes or physical space savings.
+Permissions and mtimes are preserved. Restore staging is unchanged.
 
 During extraction, all slices remain in staging while files are restored. Space
 must cover staged data plus the restored tree (including any larger intermediate
@@ -61,7 +65,8 @@ use swap; `-o` still determines where final disc folders, ISOs or restored files
 
 Use a dedicated workdir per operation, not a folder containing unrelated data.
 DAR creation owns `<workdir>/tmp/` and removes that tree after successful creation.
-Raw creation uses uniquely named temporary subdirectories.
+Raw creation uses a uniquely named temporary subdirectory for `--iso` and
+otherwise needs no workdir.
 
 The default hidden workdir is cleaned after completed creation or extraction.
 Completed extraction also cleans it when it reports unrepaired corruption;
@@ -79,8 +84,8 @@ GiB are different units; pass a byte count to `-b`.
 DAR sizing subtracts a 1 MiB end margin, estimated catalog size and a 4 MiB
 PAR2/miscellaneous allowance, then accounts for recovery percentage and rounds
 slices down to whole MiB. That allowance is retained even with recovery disabled.
-Raw automatic sizing uses `mkisofs -print-size` with recovery placeholders and
-a 1 MiB margin. Both modes check the final folder using `mkisofs -print-size`,
+Raw planning and automatic recovery sizing use `mkisofs -print-size` with
+sparse payload and recovery placeholders and a 1 MiB margin. Both modes check the final folder using `mkisofs -print-size`,
 which calculates the exact sector count with the same filesystem options used
 for burning. It reads directory/file metadata without writing the ISO payload.
 Optional ISO output is checked by its actual file size as well. All final
@@ -102,29 +107,27 @@ unformatted BD-R media. Detection does not walk format-capacity descriptors;
 do not assume identical capacity for previously formatted media. `burn` checks
 the inserted disc independently, subject to the exceptions on [Burning](Burning).
 
-## Raw source preparation
-
-[`prepare`](Preparing-raw-discs) outputs ordinary `disc_0001/`, `disc_0002/`, ...
-source directories without a manifest. It moves selected units and leaves a
-newest remainder in the incoming source when requested. These are inputs for
-separate raw `create` invocations, not burn-ready disc folders. Match capacity
-and redundancy when running `create`; preparation prints the commands.
-
 ## Output on disk
 
 Default raw output:
 
 ```text
-media-disc/
+photos-2026-10/
 └── discs/
     ├── manifest.json
     └── disc_0001/
-        ├── media/
+        ├── Photos-2026-10/
+        ├── Info.txt
         ├── README.txt
-        ├── checksums.sha512
-        ├── recovery.par2
-        └── recovery.vol....par2
+        └── .bd-archive/
+            ├── checksums.sha512
+            ├── recovery.par2
+            ├── recovery.vol....par2
+            └── raw-v3
 ```
+
+Every raw run writes exactly one disc, so the folder is always `disc_0001`;
+choose a distinct output directory and `-n` per disc.
 
 Default DAR output (two discs):
 
@@ -153,23 +156,33 @@ Folder output and ISO output have the same on-disc contents.
 
 ## Files on a raw disc
 
-For source `/data/media`:
+For `-n Photos-2026-10 --attach /data/disc-info/Info.txt`:
 
 ```text
 /
-├── media/
-│   └── ... original files and directories ...
+├── Photos-2026-10/
+│   └── ... selected units, with paths relative to the source ...
+├── Info.txt
 ├── README.txt
-├── checksums.sha512
-├── recovery.par2
-└── recovery.vol....par2
+└── .bd-archive/
+    ├── checksums.sha512
+    ├── recovery.par2
+    ├── recovery.vol....par2
+    └── raw-v3
 ```
 
 Recovery files are omitted with `-r 0`. Checksums and PAR2 record paths relative
-to the disc root, including `media/`. The verifier recognizes the layout from
-`recovery.par2` or `checksums.sha512`; no format marker is created or required.
-Older raw discs keep metadata under `.bd-archive/`; verification supports both
-layouts, including existing discs with the former marker files.
+to the disc root, including `Photos-2026-10/`, and cover the attachments too.
+The `raw-v3` marker identifies this layout; it tells the verifier that the root
+`README.txt`, written after the checksums, is not payload. Everything else
+outside `.bd-archive/` is payload.
+
+Older raw discs remain supported by verification:
+
+- Source folder with `README.txt`, `checksums.sha512` and recovery files at the
+  root, recognized from those files without a marker.
+- Payload at the root with metadata under `.bd-archive/`, including existing
+  discs with the former marker files.
 
 ## Files on a DAR disc
 
@@ -229,5 +242,8 @@ creation immediately. Tools without a version-only query (`dvd+rw-mediainfo` and
 or manual version entry is required. These details refer to creation, not a
 later burn or verification run.
 
+A raw README additionally has a `FILES` note: it names the folder holding the
+archived files and points to the hidden `.bd-archive/` folder with the checksums
+and recovery files, because file managers often hide names starting with a dot.
 READMEs contain no installation, verification or repair commands. Operational
 instructions remain in [[Verification]], [[Restoring]] and [[Raw-data-discs]].

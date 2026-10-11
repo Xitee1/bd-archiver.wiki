@@ -12,9 +12,12 @@ Insert a blank disc for capacity detection, then prepare the disc files:
 bd-archive create -s /data/photos -n Photos -o /data/photos-disc
 ```
 
-The preview shows source size, capacity and planned recovery. Confirm to start,
-or decline to adjust the options. Creation does not burn anything.
-The result is `/data/photos-disc/discs/disc_0001`.
+The preview shows the source, three plans and the selected disc with its
+layout. Confirm to start, or decline to adjust the options. Creation does not
+burn anything. The result is `/data/photos-disc/discs/disc_0001`. At the end,
+`create` asks whether to remove the archived files from the source; the default
+is no. If the source does not fit on one disc, the disc holds the first part and
+the rest stays in the source for the next run.
 
 Check that disc folder before burning:
 
@@ -33,8 +36,9 @@ bd-archive burn -i /data/photos-disc
 Follow the insert-disc prompt. After writing, the drive ejects/reloads the disc
 and the tool verifies it. Close a tray manually if the drive cannot do so.
 
-The finished disc contains a `photos/` folder. Open or copy its files using your
-file manager. See [Raw data discs](Raw-data-discs) for capacity limits and repair.
+The finished disc contains a `Photos/` folder (named after `-n`). Open or copy
+its files using your file manager. See [Raw data discs](Raw-data-discs) for
+larger collections, attachments, capacity limits and repair.
 
 ## An archive across several discs
 

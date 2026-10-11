@@ -3,46 +3,20 @@
 Use `bd-archive --version` to identify an installation. `bd-archive --help` lists
 commands; each command's `--help` describes its arguments.
 
-## prepare
-
-```text
-bd-archive prepare -s SOURCE -o OUTPUT [options]
-```
-
-Plans and moves units into separate raw-disc sources after preview and a final
-`y/N` confirmation. Units fill the discs in name, modification-time or
-content-date order; folders use size-weighted date medians. The preview reports
-each plan's order consistency and, with content dates, how many files were
-dated from metadata. No stored plan, processing history, or automatic resume.
-
-| Option | Default | Meaning |
-| --- | --- | --- |
-| `-s`, `--source` | Required | Incoming source tree; selected files are moved |
-| `-o`, `--output` | Required | New or empty, non-overlapping destination |
-| `-n`, `--name` | `Prepared` | Archive name used in printed follow-up commands |
-| `-b`, `--bytes` | Detected | Writable capacity in bytes |
-| `-D`, `--device` | Auto-detect | Drive for capacity detection |
-| `-r`, `--reserve` | `5` (percent) | Keep part of every disc free: `2` (percent of the capacity), `50M`, `1G` or `0`. `create` fills it with PAR2 recovery data, so it decides the redundancy; it also leaves room for files added before `create`, or for space left unused on purpose |
-| `--group-by` | `depth:1` | `depth:N` keeps each folder N levels below the source whole; `depth:inf` separates every file |
-| `--order-by` | `name` | `name` (relative path), `mtime` (modification time) or `content-date` (metadata date via ExifTool; modification time without one) |
-| `--max-free` | Off; include all | Permit deferring the last units in fill order; limit the unused data budget on every disc with `5` (percent), `500M` or `2G` (decimal units) |
-
-There is no `--dry-run`, `--move`, or `-y`: decline the final confirmation to
-leave source and destination unchanged. See [Preparing raw discs](Preparing-raw-discs)
-for planning limits, grouping, transfer behavior and complete examples.
-
 ## create
 
 ```text
 bd-archive create -s SOURCE -n NAME -o OUTPUT [options]
 ```
 
-Prepares disc folders and shows a preview before confirmation. Raw mode is the default.
+Prepares disc folders and shows a preview before confirmation. Raw mode is the
+default: it plans the source across discs, builds one disc from the selected
+units and finally offers to remove them from the source (default: no).
 
 | Option | Default | Meaning |
 | --- | --- | --- |
-| `-s`, `--source` | Required | Source directory, including subdirectories |
-| `-n`, `--name` | Required | Archive name; see rules below |
+| `-s`, `--source` | Required | Source directory, including subdirectories; raw mode archives whole units from it on one disc |
+| `-n`, `--name` | Required | Archive name; see rules below. Raw mode uses it as volume label and as the folder holding the files on the disc |
 | `--description` | Empty | Optional free-text description in each generated README (RAW and DAR) |
 | `-o`, `--output` | Required | Persistent output; disc folders go into `discs/` |
 | `--iso` | Off | Write ISO images under `images/` instead of disc folders |
@@ -50,8 +24,8 @@ Prepares disc folders and shows a preview before confirmation. Raw mode is the d
 | `-w`, `--workdir` | `<output>/.bd-archive-work/` | Dedicated temporary storage |
 | `-D`, `--device` | Auto-detect | Drive for capacity detection |
 | `-b`, `--bytes` | Detected from disc | Manual capacity in bytes; no drive needed |
-| `-r`, `--redundancy` | Raw: automatic; DAR: `5` | Whole percentage `0`–`100` of the data, or a fixed size per disc (`500M`, `2G`); `0` or `none` disables PAR2 |
-| `-y`, `--yes` | Off | Build after the preview without asking |
+| `-r`, `--redundancy` | Raw: at least `5`, plus free space; DAR: `5` | Whole percentage `0`–`100` of the data, or a fixed size per disc (`500M`, `2G`); `0` or `none` disables PAR2. Without `-r`, raw plans keep room for 5% and creation fills the remaining free space |
+| `-y`, `--yes` | Off | Build after the preview without asking. Raw mode selects the most ordered plan and never removes archived units from the source |
 | `-h`, `--help` | — | Show mode-grouped help |
 
 Names are 1–27 ASCII characters: start with a letter or digit, then use letters,
@@ -72,9 +46,22 @@ bd-archive create -s ./photos -n Photos2026 -o ./archive \
 
 
 Both modes reject multiple hardlink names within the selected source tree,
-including with `--iso`. The check uses filesystem and inode identity, not file
-content or the total link count. Links outside the source are irrelevant;
-independent copies and reflinks are allowed. DAR auto-deferred paths do not count.
+including with `--iso`; raw mode also rejects hardlinks between the source and
+an attachment. The check uses filesystem and inode identity, not file content or
+the total link count. Links outside these trees are irrelevant; independent
+copies and reflinks are allowed. DAR auto-deferred paths do not count.
+
+### Raw options
+
+| Option | Default | Meaning |
+| --- | --- | --- |
+| `--group-by` | `depth:1` | `depth:N` keeps each folder N levels below the source whole; `depth:inf` separates every file |
+| `--order-by` | `name` | `name` (relative path), `mtime` (modification time) or `content-date` (metadata date via ExifTool; modification time without one) |
+| `--max-free` | Off; include all | Permit deferring the last units in fill order; limit the unused data budget on every disc of a plan with `5` (percent), `500M` or `2G` (decimal units) |
+| `--attach PATH` | None | Add a file or folder outside the source to the disc root; never removed from its location; repeatable |
+
+These options require raw mode. See [Raw data discs](Raw-data-discs) for the
+workflow and [Planning raw discs](Planning-raw-discs) for grouping, order and plans.
 
 ### DAR options
 

@@ -20,10 +20,12 @@ expanded into its disc folders or images by `verify`. That expansion belongs to 
 
 ## How checks are selected
 
-Raw discs are recognized by `recovery.par2` or `checksums.sha512` at the disc
-root (or under `.bd-archive/` for legacy discs). No format marker is required.
-Root verification files take precedence over metadata-like names inside the
-source folder. Old marker files remain compatible but are no longer created.
+Current raw discs are recognized by the `.bd-archive/raw-v3` marker; their
+checksums and recovery files are under `.bd-archive/`, and the root `README.txt`
+is not payload. Older raw discs are recognized by `recovery.par2` or
+`checksums.sha512` at the disc root, or under `.bd-archive/` for the oldest
+layout; no marker is required for them. Root verification files take precedence
+over metadata-like names inside the payload folder.
 
 PAR2 is preferred when present. It checks the data described by its index and
 the recovery packets, without a second full SHA-512 read. A PAR2 failure does
@@ -84,8 +86,10 @@ protects non-empty file contents, not empty files, directories or filesystem
 metadata. To additionally check all raw manifest entries, run from the disc root:
 
 ```bash
-sha512sum -c checksums.sha512
+sha512sum -c .bd-archive/checksums.sha512
 ```
+
+For raw discs with root-level metadata, use `sha512sum -c checksums.sha512`.
 
 In current DAR creation, PAR2 is generated for data slices, not the isolated
 catalog. The verifier skips a separate catalog SHA-512 pass for a generation

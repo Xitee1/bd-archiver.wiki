@@ -10,10 +10,10 @@ images instead. The raw/DAR archive format choice is independent of this output 
 | | Raw data disc | DAR archive |
 | --- | --- | --- |
 | Best for | Files you want to open directly, such as photos, music or videos | Larger backups and incremental archive chains |
-| Disc count | One per `create`; use `prepare` to split larger collections first | One or more |
+| Disc count | One per `create`; larger collections are planned and archived over several runs | One or more |
 | Compression | None | zstd by default; other algorithms or none |
-| Recovery default | Use remaining space for PAR2 | 5% PAR2 per slice |
-| Access | Open or copy the source folder from the disc | Restore with `bd-archive extract` |
+| Recovery default | At least 5% PAR2, plus remaining free space | 5% PAR2 per slice |
+| Access | Open or copy the archive folder from the disc | Restore with `bd-archive extract` |
 | Command | `create` or `create -m raw` | `create -m dar` |
 
 Both modes write SHA-512 checksums. PAR2 adds recovery information that can
@@ -39,7 +39,7 @@ the distinction from DAR incrementals and packing.
 
 | Task | Guide |
 | --- | --- |
-| Split and move an incoming collection into raw disc sources | [Preparing raw discs](Preparing-raw-discs) |
+| Choose which units of a larger collection go onto the next raw disc | [Planning raw discs](Planning-raw-discs) |
 | Add changed files to an existing DAR archive | [Incrementals and packing](Incrementals-and-packing) |
 | Burn prepared folders/images or resume a disc set | [Burning](Burning) |
 | Check a disc, ISO or copied disc directory | [Verification](Verification) |

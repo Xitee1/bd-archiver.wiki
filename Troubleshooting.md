@@ -20,9 +20,11 @@ An unreadable/blank disc cannot be verified as an archive.
 
 ## Raw data does not fit
 
-All source files, recovery and filesystem metadata must fit on one disc. Reduce
-a fixed `-r`, choose larger media, or use `-m dar` to split the archive. Automatic
-recovery also needs room for at least one recovery block. `-r 0` deliberately
+Raw `create` plans the source across discs and builds one disc per run, so a
+large source simply needs several runs. Each unit must fit on a disc together
+with attachments, metadata and the minimum recovery data (5% without `-r`).
+If one does not, choose finer `--group-by` grouping, a smaller `-r`, larger
+media, or use `-m dar` to split the archive into slices. `-r 0` deliberately
 removes repair capability; it does not remove checksums.
 
 A very large file count can hit the automatic PAR2 planner's 32,768 non-empty-file
@@ -30,11 +32,17 @@ limit. A DAR archive reduces those files to slices for recovery purposes.
 
 ## Raw creation rejects a path or reports source changes
 
-Use separate, non-overlapping source, output and workdir trees. Keep the source
-unchanged while hashing, generating recovery and preparing the folder/ISO. Unsupported
-links, special files and line-break filenames are rejected. Metadata-like names
-are allowed inside the source folder, but the source folder's own name cannot
-collide with the disc-root metadata. See [Raw data discs](Raw-data-discs).
+Use separate, non-overlapping source, output and workdir trees. Keep the
+selected files unchanged until creation finishes; a change detected while
+hashing, generating recovery or measuring the disc stops creation and removes
+its output. Unsupported links, special files and line-break filenames are
+rejected. Metadata-like names are allowed inside the source, but an attachment's
+name cannot collide with `-n` or the disc-root metadata.
+
+If `burn` reports a changed disc folder after you kept the source, a hardlinked
+source file was probably edited; create the disc again. When removing archived
+units, `create` refuses and removes nothing if a selected unit changed after the
+scan. See [Raw data discs](Raw-data-discs).
 
 ## Hardlinks within the selected source
 

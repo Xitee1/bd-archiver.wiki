@@ -1,7 +1,7 @@
 # Docker
 
 The repository's Dockerfile includes the Python command and runtime tools,
-including ExifTool for `prepare --order-by content-date`.
+including ExifTool for `create --order-by content-date`.
 Archive creation with a fixed capacity is the simplest container workflow;
 physical drives and ISO mounting need additional host integration.
 
@@ -61,32 +61,33 @@ docker run --rm -it \
   create -m dar -s /source/photos -n Photos -o /output -b 25025314816
 ```
 
-The capacity is an example; use a byte count suitable for your media. For raw
-mode, omit `-m dar`. The source mount ends in `photos` so the raw disc's folder
-will have that name. The result is a portable `discs/` tree; add `--iso` to
-create images instead. Folder output can be verified, restored and burned on
-the host after creation in the container.
+The capacity is an example; use a byte count suitable for your media. The
+result is a portable `discs/` tree; add `--iso` to create images instead.
+Folder output can be verified, restored and burned on the host after creation
+in the container. For raw mode, see the next section.
 
 The default container runs as root, so generated host files may be root-owned.
 Choose container user settings appropriate for your host directories. Running
 with another UID also requires any relevant drive/mount permissions.
 
-## Split incoming raw sources
+## Raw discs from an incoming collection
 
-`prepare` moves source files, so its source must be writable. Mount a common
-parent when incoming and prepared folders share a host filesystem; separate bind
-mounts can force a copy even when the underlying device is the same.
+Raw `create` asks interactively for the plan, the confirmation and whether to
+remove the archived units from the source; run the container with `-it`. Mount a
+common parent for source and output: on the same host filesystem, `create`
+builds the disc from reflinks or hardlinks, while separate bind mounts can force
+copies even when the underlying device is the same. Removing archived units
+requires a writable source.
 
 ```bash
 docker run --rm -it -v /data:/data bd-archiver:local \
-  prepare -s /data/incoming -o /data/prepared -b 25025314816 \
-  --max-free 5
+  create -s /data/incoming -n Photos-2026-10 -o /data/out/photos-2026-10 \
+  -b 25025314816 --max-free 5
 ```
 
-The command requires an interactive selection/confirmation; it has no `-y`
-bypass. It does not need optical devices with `-b`. See
-[Preparing raw discs](Preparing-raw-discs), then use the normal `create` and
-`burn` workflow for each selected source folder.
+It does not need optical devices with `-b`. With `-y`, the most ordered plan is
+selected and the source is never changed. See [Raw data discs](Raw-data-discs)
+and [Planning raw discs](Planning-raw-discs).
 
 ## Drives and mounting
 
