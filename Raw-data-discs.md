@@ -43,12 +43,25 @@ dates, the three plans and `--max-free`.
 
 ## Choose recovery space
 
+`-r` sets the recovery data every plan reserves and creation writes; the rest of
+the disc stays free. `--fill-recovery` additionally fills that free space with
+PAR2 data. Both options work the same way in [DAR mode](DAR-archives).
+
 | Setting | Result |
 | --- | --- |
-| Omit `-r` | Plans keep room for at least 5% recovery data; creation then fills the remaining free space with additional PAR2 data |
-| `-r 1` through `-r 100` | Reserve and create exactly this integer percentage of the disc's data |
-| `-r 500M` or `-r 2G` | Reserve and create a fixed amount of recovery data (decimal MB or GB) |
-| `-r 0` or `-r none` | Write SHA-512 checksums, with no recovery files |
+| Omit `-r` | Exactly 5% of the disc's data; the rest of the disc stays free |
+| `-r 1` through `-r 100` | Exactly this integer percentage of the disc's data |
+| `-r 500M` or `-r 2G` | Exactly this amount of recovery data (decimal MB or GB) |
+| `-r 0` or `-r none` | SHA-512 checksums only, no recovery files |
+| `--fill-recovery` | Additionally fill the remaining free space with PAR2 data |
+| `-r 0 --fill-recovery` | No minimum; only the remaining free space is filled |
+| `-r none --fill-recovery` | Rejected: `none` means strictly no recovery data |
+
+`--fill-recovery` is skipped on a disc when filling would add less than 0.5% of
+that disc's data, for example when the selected units already fill it. A notice
+names the amount that was not added; the disc keeps its `-r` minimum, or no
+recovery data with `-r 0`. Filling never prevents a plan: the free space is
+measured only after the units were selected.
 
 Recovery is allocated in whole blocks and bounded by PAR2 limits, so some space
 can remain unused. A unit that does not fit on a disc including its minimum

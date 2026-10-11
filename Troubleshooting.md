@@ -22,7 +22,7 @@ An unreadable/blank disc cannot be verified as an archive.
 
 Raw `create` plans the source across discs and builds one disc per run, so a
 large source simply needs several runs. Each unit must fit on a disc together
-with attachments, metadata and the minimum recovery data (5% without `-r`).
+with attachments, metadata and the `-r` recovery data (5% by default).
 If one does not, choose finer `--group-by` grouping, a smaller `-r`, larger
 media, or use `-m dar` to split the archive into slices. `-r 0` deliberately
 removes repair capability; it does not remove checksums.

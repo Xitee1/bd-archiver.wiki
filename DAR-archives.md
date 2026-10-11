@@ -77,6 +77,19 @@ for SHA-512 only. A fixed size applies to every slice including a smaller last
 one. It is written with explicit PAR2 block counts rounded down, so the amount
 stays within the request and falls short of it by less than one block.
 
+`--fill-recovery` additionally fills each disc's free space with PAR2 data, as
+in [raw mode](Raw-data-discs#choose-recovery-space); `-r 0 --fill-recovery` uses
+only the free space, and `-r none --fill-recovery` is rejected. The same rule
+applies to every slice: recovery data is created once, right after the slice is
+written, sized from the slice's actual size and the space the slice sizing gave
+it. Full discs usually have little free space, so filling is skipped there
+(less than 0.5% of the slice) with a notice; the last disc, holding a smaller
+slice, is filled. The space reserved for the catalog, README, filesystem and
+PAR2 packet copies stays unused, about 25 MB on a 25 GB disc depending on the
+catalog estimate. Each README records the actual recovery of an extended slice.
+Leave `--fill-recovery` off when you want to pack an unburned last disc with
+`--pack-with` later.
+
 Slice sizing reserves space for the catalog, PAR2 and other metadata. The final
 folder is sized with `mkisofs -print-size`, including UDF/ISO9660 overhead,
 and must fit the selected byte capacity after rounding up to growisofs's

@@ -24,7 +24,8 @@ units and finally offers to remove them from the source (default: no).
 | `-w`, `--workdir` | `<output>/.bd-archive-work/` | Dedicated temporary storage |
 | `-D`, `--device` | Auto-detect | Drive for capacity detection |
 | `-b`, `--bytes` | Detected from disc | Manual capacity in bytes; no drive needed |
-| `-r`, `--redundancy` | Raw: at least `5`, plus free space; DAR: `5` | Whole percentage `0`–`100` of the data, or a fixed size per disc (`500M`, `2G`); `0` or `none` disables PAR2. Without `-r`, raw plans keep room for 5% and creation fills the remaining free space |
+| `-r`, `--redundancy` | `5` | Whole percentage `0`–`100` of the data, or a fixed size per disc (`500M`, `2G`); `0` or `none` disables PAR2. The rest of the disc stays free |
+| `--fill-recovery` | Off | Also fill each disc's remaining free space with PAR2 data; skipped on a disc where it adds less than 0.5% of its data. `-r 0 --fill-recovery` uses only the free space; not allowed with `-r none` |
 | `-y`, `--yes` | Off | Build after the preview without asking. Raw mode selects the most ordered plan and never removes archived units from the source |
 | `-h`, `--help` | — | Show mode-grouped help |
 

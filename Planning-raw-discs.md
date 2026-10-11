@@ -132,7 +132,7 @@ holding the earliest unit in fill order. Each block lists:
 | Line | Meaning |
 | --- | --- |
 | `This disc` | Data of the units on this disc |
-| `Free (unused)` | Data budget left on this disc; without `-r`, creation fills it with additional recovery data |
+| `Free (unused)` | Data budget left on this disc; with `--fill-recovery`, creation fills it with additional recovery data |
 | `Remaining` | Data that stays in the source after this disc |
 | `Further discs` | Further discs of the plan, plus units deferred by `--max-free` |
 | `Files with metadata` | With `content-date` only: files on this disc dated from metadata |

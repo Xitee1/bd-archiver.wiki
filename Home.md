@@ -12,7 +12,7 @@ images instead. The raw/DAR archive format choice is independent of this output 
 | Best for | Files you want to open directly, such as photos, music or videos | Larger backups and incremental archive chains |
 | Disc count | One per `create`; larger collections are planned and archived over several runs | One or more |
 | Compression | None | zstd by default; other algorithms or none |
-| Recovery default | At least 5% PAR2, plus remaining free space | 5% PAR2 per slice |
+| Recovery default | 5% PAR2; `--fill-recovery` fills free space | 5% PAR2 per slice; `--fill-recovery` fills free space |
 | Access | Open or copy the archive folder from the disc | Restore with `bd-archive extract` |
 | Command | `create` or `create -m raw` | `create -m dar` |
 

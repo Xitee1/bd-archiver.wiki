@@ -84,8 +84,10 @@ GiB are different units; pass a byte count to `-b`.
 DAR sizing subtracts a 1 MiB end margin, estimated catalog size and a 4 MiB
 PAR2/miscellaneous allowance, then accounts for recovery percentage and rounds
 slices down to whole MiB. That allowance is retained even with recovery disabled.
-Raw planning and automatic recovery sizing use `mkisofs -print-size` with
-sparse payload and recovery placeholders and a 1 MiB margin. Both modes check the final folder using `mkisofs -print-size`,
+Raw planning and `--fill-recovery` sizing use `mkisofs -print-size` with sparse
+payload and recovery placeholders and a 1 MiB margin. DAR `--fill-recovery`
+sizes each slice's recovery from its actual size and the slice sizing's
+reserve, without a separate measurement. Both modes check the final folder using `mkisofs -print-size`,
 which calculates the exact sector count with the same filesystem options used
 for burning. It reads directory/file metadata without writing the ISO payload.
 Optional ISO output is checked by its actual file size as well. All final
@@ -222,12 +224,11 @@ and compression. RAW format is `UDF / ISO 9660 (Rock Ridge)`; DAR format is `DAR
 The checksum section contains only `Algorithm` (SHA-512) and `File` paths.
 Recovery information lists PAR2 coverage, redundancy, index and recovery-volume
 paths, or `RECOVERY: None` when disabled. All paths are relative to the README;
-wildcards identify sets of sidecar or recovery files. Automatic RAW recovery
-includes the calculated recovery bytes and percentage. RAW and DAR use the same
-README writer, called once per disc after archive
-and recovery creation. RAW records final numeric redundancy rather than an
-automatic-sizing placeholder; DAR records its disc-specific slice and catalog
-paths. Automatic capacity planning reserves one 32-KiB
+wildcards identify sets of sidecar or recovery files. RAW and DAR use the same
+README writer, called once per disc after archive and recovery creation. RAW
+always records the actual recovery bytes and percentage; DAR records the `-r`
+value, or the actual recovery of a slice extended by `--fill-recovery`, and its
+disc-specific slice and catalog paths. RAW capacity planning reserves one 32-KiB
 write block for this README in addition to the disc-end margin. The UTF-8 size
 of an optional description, including continuation-line indentation, is reserved
 separately and rounded up to a write block.
