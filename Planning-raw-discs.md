@@ -156,7 +156,7 @@ strategy produced a plan; a `Selected plan N` header names a chosen plan, and an
 `Automatically selected plan` header states why no choice was needed. With `-y`,
 the most ordered available plan is selected without a prompt.
 
-The preview then shows the disc name and layout of the selected plan.
+The preview then shows the volume label and disc layout of the selected plan.
 
 ## Defer the last units (`--max-free`)
 

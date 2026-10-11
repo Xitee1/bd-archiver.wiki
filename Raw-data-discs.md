@@ -24,7 +24,7 @@ See [Multisession support and research](Multisession).
    shows three plans: `efficient`, `balanced` and `ordered`. Each plan shows what
    fits on **this** disc, its recovery data and estimated size, what remains and
    how many further discs the rest needs.
-3. You select a plan and review the disc name and layout. Then answer
+3. You select a plan and review the volume label and disc layout. Then answer
    `Create this disc? (y/N)`.
 4. `create` builds the disc folder from the selected units, writes checksums,
    recovery data and the README, and checks the exact size.
