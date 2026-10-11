@@ -136,8 +136,9 @@ holding the earliest unit in fill order. Each block lists:
 | `Name range` / `Date range` | First and last unit by name, or the media date range (UTC) |
 | `Files with metadata` | With `content-date` only: files on this disc dated from metadata |
 | `Free (unused)` | Data budget left on this disc before `--fill-recovery` |
-| `Recovery (-r)` | Recovery data from `-r`, with its share of the disc's data |
+| `Recovery (fixed)` | Recovery data from `-r`, with its share of the disc's data |
 | `Recovery (fill)` | With `--fill-recovery` only: recovery data added from the free space, or `skipped` below 0.5% of the disc's data |
+| `Recovery (total)` | With `--fill-recovery` only: fixed and filled recovery data together |
 | `Estimated disc` | Write size of the finished disc, including recovery data and the 1-MiB end margin |
 | `Remaining` | Data that stays in the source after this disc |
 | `Further discs` | Further discs of the plan, plus units deferred by `--max-free` |
