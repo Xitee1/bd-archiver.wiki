@@ -115,21 +115,21 @@ Default raw output:
 
 ```text
 photos-2026-10/
-└── discs/
-    ├── manifest.json
-    └── disc_0001/
-        ├── Photos-2026-10/
-        ├── Info.txt
-        ├── README.txt
-        └── .bd-archive/
-            ├── checksums.sha512
-            ├── recovery.par2
-            ├── recovery.vol....par2
-            └── raw-v3
+├── manifest.json
+└── disc/
+    ├── Photos-2026-10/
+    ├── Info.txt
+    ├── README.txt
+    └── .bd-archive/
+        ├── checksums.sha512
+        ├── recovery.par2
+        ├── recovery.vol....par2
+        └── raw-v3
 ```
 
-Every raw run writes exactly one disc, so the folder is always `disc_0001`;
-choose a distinct output directory and `-n` per disc.
+Every raw run writes exactly one disc, so the disc folder is simply `disc/`,
+with its burn manifest beside it; choose a distinct output directory and `-n`
+per disc. With `--iso`, the raw image is `images/disc_0001.iso`.
 
 Default DAR output (two discs):
 

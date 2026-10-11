@@ -58,10 +58,11 @@ or silently convert hardlinks.
 
 ## Output already contains discs or images
 
-Creation refuses an output with a non-empty `discs/` or existing
-`images/disc_*.iso`. Use a fresh output so old and new sets cannot be mixed.
-Creation has no resume option. A folder set without a valid `discs/manifest.json`
-is incomplete and cannot be burned automatically.
+Creation refuses an output with a non-empty `discs/`, an existing raw `disc/`
+or `manifest.json`, or existing `images/disc_*.iso`. Use a fresh output so old
+and new sets cannot be mixed. Creation has no resume option. Folder output
+without a valid manifest (`manifest.json` for a raw disc, `discs/manifest.json`
+for a DAR set) is incomplete and cannot be burned automatically.
 
 ## Prepared disc folder changed
 

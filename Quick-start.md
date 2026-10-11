@@ -14,7 +14,7 @@ bd-archive create -s /data/photos -n Photos -o /data/photos-disc
 
 The preview shows the source and three plans, each with the disc's data,
 recovery data and estimated size, followed by the disc layout. Confirm to start, or decline to adjust the options. Creation does not
-burn anything. The result is `/data/photos-disc/discs/disc_0001`. At the end,
+burn anything. The result is `/data/photos-disc/disc`. At the end,
 `create` asks whether to remove the archived files from the source; the default
 is no. If the source does not fit on one disc, the disc holds the first part and
 the rest stays in the source for the next run.
@@ -22,7 +22,7 @@ the rest stays in the source for the next run.
 Check that disc folder before burning:
 
 ```bash
-bd-archive verify /data/photos-disc/discs/disc_0001
+bd-archive verify /data/photos-disc/disc
 ```
 
 Folder verification needs no loop mount. Add `--iso` to the create command if

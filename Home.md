@@ -52,7 +52,7 @@ the distinction from DAR incrementals and packing.
 
 ## A few terms
 
-- **Disc folder:** the files for one disc, prepared under `discs/disc_NNNN/`.
+- **Disc folder:** the files for one disc, prepared as `disc/` (raw) or under `discs/disc_NNNN/` (DAR).
 - **ISO image:** the file that will be written to a disc.
 - **Slice:** one numbered piece of a DAR archive, sized for a disc together with its metadata and recovery data.
 - **Catalog:** DAR's index of an archive. An isolated catalog is saved separately for future incrementals and recovery; it does not contain the archived file contents.

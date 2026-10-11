@@ -18,7 +18,7 @@ units and finally offers to remove them from the source (default: no).
 | `-s`, `--source` | Required | Source directory, including subdirectories; raw mode archives whole units from it on one disc |
 | `-n`, `--name` | Required | Archive name; see rules below. Raw mode uses it as volume label and as the folder holding the files on the disc |
 | `--description` | Empty | Optional free-text description in each generated README (RAW and DAR) |
-| `-o`, `--output` | Required | Persistent output; disc folders go into `discs/` |
+| `-o`, `--output` | Required | Persistent output; raw writes `disc/` and `manifest.json`, DAR writes folders into `discs/` |
 | `--iso` | Off | Write ISO images under `images/` instead of disc folders |
 | `-m`, `--mode` | `raw` | `raw` or `dar` |
 | `-w`, `--workdir` | `<output>/.bd-archive-work/` | Dedicated temporary storage |
@@ -92,7 +92,7 @@ bd-archive burn -i OUTPUT [options]
 
 | Option | Default | Meaning |
 | --- | --- | --- |
-| `-i`, `--input` | Required | Create output directory containing `discs/` or `images/disc_*.iso` |
+| `-i`, `--input` | Required | Create output directory containing `disc/`, `discs/` or `images/disc_*.iso` |
 | `-D`, `--device` | Auto-detect | Burner device |
 | `-S`, `--speed` | Drive/tool maximum | Requested speed multiplier, such as `4` |
 | `--write-timeout SECONDS` | `180` | Minimum timeout per drive write command; integer 1–86400; longer existing timeouts are preserved |

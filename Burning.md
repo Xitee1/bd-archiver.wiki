@@ -7,11 +7,13 @@ run and verifies each finished disc. It works for both raw and DAR archives.
 bd-archive burn -i /data/photos-gen1 -D /dev/sr0 -S 4
 ```
 
-`-i` is the **create output directory**, containing `discs/` or `images/`.
-Do not pass an individual folder/ISO or the container directory itself. Keep
-consecutive names `disc_0001`, `disc_0002`, etc. (or `.iso`) unchanged.
-Folder sets require `discs/manifest.json`; incomplete sets and output with both
-folders and ISOs are refused. Existing ISO sets need no manifest.
+`-i` is the **create output directory**: a raw disc's `disc/` folder with
+`manifest.json` beside it, a DAR set's `discs/`, or `images/`. Do not pass an
+individual folder/ISO or the container directory itself. Keep the names `disc`,
+or `disc_0001`, `disc_0002`, etc. (or `.iso`), unchanged. Folder output requires
+its `manifest.json`; incomplete sets and output with both folders and ISOs are
+refused. Existing ISO sets need no manifest. `burn` treats a raw `disc/` folder
+like `disc_0001`.
 
 `-D` is optional with drive auto-detection. `-S 4` requests a 4× speed; omitting
 it leaves speed selection to the drive/tool. Actual speed depends on hardware

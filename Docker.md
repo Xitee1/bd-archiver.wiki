@@ -62,7 +62,7 @@ docker run --rm -it \
 ```
 
 The capacity is an example; use a byte count suitable for your media. The
-result is a portable `discs/` tree; add `--iso` to create images instead.
+result is a portable `discs/` tree (raw: `disc/` and `manifest.json`); add `--iso` to create images instead.
 Folder output can be verified, restored and burned on the host after creation
 in the container. For raw mode, see the next section.
 

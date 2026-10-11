@@ -101,7 +101,7 @@ names and `.bd-archive-raw-v2`. Symbolic links and special files are rejected.
 
 ## How the disc folder is built
 
-The selected units are brought into `discs/disc_0001/<name>/`, keeping their
+The selected units are brought into `disc/<name>/` in the output directory, keeping their
 paths relative to the source. For each file, `create` uses the cheapest method:
 
 1. **Reflink** (copy-on-write clone, for example on Btrfs or XFS): no extra space;
@@ -143,7 +143,7 @@ The payload, attachments, checksums, recovery data, README and filesystem
 overhead must all fit on **one disc**. Plans are measured with `mkisofs
 -print-size` using sparse stand-ins, without reading file contents. Creation
 checks the exact filesystem size again after recovery generation and after
-preparing the final folder, before `discs/manifest.json` marks the disc ready
+preparing the final folder, before `manifest.json` next to `disc/` marks it ready
 for burning. With `--iso`, the completed ISO is checked again before
 publication. Capacity checks include growisofs's zero padding to a full 32-KiB
 write block.
@@ -179,7 +179,7 @@ managers often hide names starting with a dot.
 Verify the prepared folder or the mounted disc root:
 
 ```bash
-bd-archive verify /data/photos-2026-10/discs/disc_0001
+bd-archive verify /data/photos-2026-10/disc
 bd-archive verify /mnt/disc
 ```
 
