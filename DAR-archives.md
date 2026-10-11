@@ -77,6 +77,10 @@ for SHA-512 only. A fixed size applies to every slice including a smaller last
 one. It is written with explicit PAR2 block counts rounded down, so the amount
 stays within the request and falls short of it by less than one block.
 
+During each slice's PAR2 creation one live line shows the current phase; `Processing` adds
+the average throughput and remaining time. All other PAR2 output stays visible.
+Without a terminal, progress is logged at most every 5 seconds.
+
 `--fill-recovery` additionally fills each disc's free space with PAR2 data, as
 in [raw mode](Raw-data-discs#choose-recovery-space); `-r 0 --fill-recovery` uses
 only the free space, and `-r none --fill-recovery` is rejected. The same rule

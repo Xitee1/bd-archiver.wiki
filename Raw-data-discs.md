@@ -71,6 +71,10 @@ recovery data stops creation; choose finer grouping, larger media or a smaller
 Fixed recovery uses explicit source/recovery block counts; rounding to complete
 blocks can exceed the requested percentage or size slightly.
 
+During PAR2 creation one live line shows the current phase; `Processing` adds
+the average throughput and remaining time. All other PAR2 output stays visible.
+Without a terminal, progress is logged at most every 5 seconds.
+
 PAR2 protects the contents of non-empty files, including attachments. It does
 not protect empty files, directory structure, filesystem metadata or the README.
 The SHA-512 manifest lists every file of the payload folder and every
