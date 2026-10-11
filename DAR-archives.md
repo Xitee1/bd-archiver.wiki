@@ -86,7 +86,9 @@ it. Full discs usually have little free space, so filling is skipped there
 (less than 0.5% of the slice) with a notice; the last disc, holding a smaller
 slice, is filled. The space reserved for the catalog, README, filesystem and
 PAR2 packet copies stays unused, about 25 MB on a 25 GB disc depending on the
-catalog estimate. Each README records the actual recovery of an extended slice.
+catalog estimate. The preview shows `Fill free space` and an estimated `Recovery (fill)` for the
+last disc, based on the estimated archive size; each README records the actual
+recovery of an extended slice.
 Leave `--fill-recovery` off when you want to pack an unburned last disc with
 `--pack-with` later.
 

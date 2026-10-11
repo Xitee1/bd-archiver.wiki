@@ -22,9 +22,10 @@ See [Multisession support and research](Multisession).
    (`--group-by`, default: each direct subfolder and each file directly in the source).
 2. It plans the source across discs in the chosen fill order (`--order-by`) and
    shows three plans: `efficient`, `balanced` and `ordered`. Each plan shows what
-   fits on **this** disc, what remains and how many further discs the rest needs.
-3. You select a plan and review the disc: units, data, free space, name or date
-   range and the disc layout. Then answer `Create this disc? (y/N)`.
+   fits on **this** disc, its recovery data and estimated size, what remains and
+   how many further discs the rest needs.
+3. You select a plan and review the disc name and layout. Then answer
+   `Create this disc? (y/N)`.
 4. `create` builds the disc folder from the selected units, writes checksums,
    recovery data and the README, and checks the exact size.
 5. Finally it asks `Remove the N archived units from the source? (y/N)`.

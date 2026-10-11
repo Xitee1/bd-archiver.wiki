@@ -131,12 +131,20 @@ holding the earliest unit in fill order. Each block lists:
 
 | Line | Meaning |
 | --- | --- |
-| `This disc` | Data of the units on this disc |
-| `Free (unused)` | Data budget left on this disc; with `--fill-recovery`, creation fills it with additional recovery data |
+| `Units` | Units on this disc |
+| `Data` | Data of the units on this disc |
+| `Name range` / `Date range` | First and last unit by name, or the media date range (UTC) |
+| `Files with metadata` | With `content-date` only: files on this disc dated from metadata |
+| `Free (unused)` | Data budget left on this disc before `--fill-recovery` |
+| `Recovery (-r)` | Recovery data from `-r`, with its share of the disc's data |
+| `Recovery (fill)` | With `--fill-recovery` only: recovery data added from the free space, or `skipped` below 0.5% of the disc's data |
+| `Estimated disc` | Write size of the finished disc, including recovery data and the 1-MiB end margin |
 | `Remaining` | Data that stays in the source after this disc |
 | `Further discs` | Further discs of the plan, plus units deferred by `--max-free` |
-| `Files with metadata` | With `content-date` only: files on this disc dated from metadata |
 | `Order consistency` | How closely the whole plan follows the fill order |
+
+The recovery lines are measured with the same sparse stand-ins and the same
+rule that creation uses, so they show the recovery data creation writes.
 
 Because every run plans the source again, later runs usually continue the same
 plan, but new or removed files can change it. A plan may fall back to a more
@@ -148,9 +156,7 @@ strategy produced a plan; a `Selected plan N` header names a chosen plan, and an
 `Automatically selected plan` header states why no choice was needed. With `-y`,
 the most ordered available plan is selected without a prompt.
 
-The preview then shows the selected disc with its units, data, attachments,
-free space, estimated size and name or date range, the disc layout, and what
-remains in the source.
+The preview then shows the disc name and layout of the selected plan.
 
 ## Defer the last units (`--max-free`)
 

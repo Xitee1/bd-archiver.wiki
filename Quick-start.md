@@ -12,8 +12,8 @@ Insert a blank disc for capacity detection, then prepare the disc files:
 bd-archive create -s /data/photos -n Photos -o /data/photos-disc
 ```
 
-The preview shows the source, three plans and the selected disc with its
-layout. Confirm to start, or decline to adjust the options. Creation does not
+The preview shows the source and three plans, each with the disc's data,
+recovery data and estimated size, followed by the disc layout. Confirm to start, or decline to adjust the options. Creation does not
 burn anything. The result is `/data/photos-disc/discs/disc_0001`. At the end,
 `create` asks whether to remove the archived files from the source; the default
 is no. If the source does not fit on one disc, the disc holds the first part and
