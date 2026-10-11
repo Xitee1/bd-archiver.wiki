@@ -243,8 +243,16 @@ creation immediately. Tools without a version-only query (`dvd+rw-mediainfo` and
 or manual version entry is required. These details refer to creation, not a
 later burn or verification run.
 
-A raw README additionally has a `FILES` note: it names the folder holding the
-archived files and points to the hidden `.bd-archive/` folder with the checksums
-and recovery files, because file managers often hide names starting with a dot.
+A raw README additionally has a `FILES` list of the disc root: the folder
+holding the archived files, each attachment, and the hidden `.bd-archive/`
+folder with the checksums and recovery files, noting that file managers may not
+show names starting with a dot:
+
+```text
+FILES:
+  Photos-2026-10/  Archived files
+  Info.txt         Attached file
+  .bd-archive/     Checksums and recovery files; hidden folder, file managers may not show names starting with a dot
+```
 READMEs contain no installation, verification or repair commands. Operational
 instructions remain in [[Verification]], [[Restoring]] and [[Raw-data-discs]].
