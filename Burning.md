@@ -234,7 +234,7 @@ Keep prepared folders/images until burning and verification are complete and you
 your restore workflow. Keep DAR catalogs and checksum sidecars in your regular
 backup for future incrementals.
 
-The final summary states that the files are still in the input directory.
+The final message states that the burned files remain in the input directory.
 Burning never deletes disc folders, images or catalogs. Review the output's
 contents before removing anything yourself; it can also hold local DAR catalogs.
 
