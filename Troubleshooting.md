@@ -68,7 +68,9 @@ for a DAR set) is incomplete and cannot be burned automatically.
 
 Keep the complete output together, preserving file names, permissions and mtimes
 when copying it. `burn` rejects added, removed, resized or retimestamped files,
-as well as links and special entries. Recreate changed sets in a fresh output.
+as well as links and special entries. Recreate changed sets in a fresh output,
+or burn deliberate changes with `--accept-folder-changes` (see
+[Burn changed disc folders](Burning#burn-changed-disc-folders)).
 These metadata checks do not detect every form of corruption; use `verify`
 for integrity checks. Keep prepared files unchanged throughout burning.
 

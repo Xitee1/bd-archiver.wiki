@@ -101,10 +101,12 @@ bd-archive burn -i OUTPUT [options]
 | `--no-verify` | Off | Skip post-burn verification |
 | `--no-close-tray` | Off | Do not close the burner's tray after burning, so the disc can be moved to another drive for verification |
 | `--skip-fit-check` | Off | Disable both too-small and oversized-media checks |
+| `--accept-folder-changes` | Off | Burn disc folders with their current contents, even if files were added, changed or removed after creation; no effect on ISO sets |
 
 `burn` has no `--workdir`. `--no-close-tray` is rejected together with
-`--no-verify`. See [Burning](Burning) for resume, cancellation and
-[verifying in another drive](Burning#verify-in-another-drive).
+`--no-verify`. See [Burning](Burning) for resume, cancellation,
+[verifying in another drive](Burning#verify-in-another-drive) and
+[burning changed disc folders](Burning#burn-changed-disc-folders).
 
 ## verify
 

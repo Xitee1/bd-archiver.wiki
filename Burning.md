@@ -35,7 +35,9 @@ findings and alternatives considered.
 
 1. Insert the requested blank disc and confirm the prompt.
 2. For folders, `mkisofs -print-size` recomputes the exact filesystem size and
-   file metadata is checked against the creation manifest. The detected media
+   file metadata is checked against the creation manifest (with
+   `--accept-folder-changes`, the current contents are used instead; see
+   [Burn changed disc folders](#burn-changed-disc-folders)). The detected media
    capacity is compared with the required write size: the measured filesystem
    size or existing ISO file size rounded up to a multiple of 32,768 bytes.
 3. For folders, `growisofs` runs mkisofs with the same filesystem options and
@@ -201,6 +203,31 @@ Use blank, unformatted BD-R media for the intended capacity model. The burner
 passes `-use-the-force-luke=spare=none`; sizing assumes it will not reserve a new
 Outer Spare Area. Previously formatted BD-R media may not match that assumption.
 See [Storage and layout](Storage-and-layout).
+
+## Burn changed disc folders
+
+By default, `burn` refuses a disc folder whose files differ from the creation
+manifest. To burn deliberate changes, such as files added to use free space on
+a disc, pass `--accept-folder-changes`:
+
+```bash
+bd-archive burn -i /data/photos-gen1 --accept-folder-changes
+```
+
+Each changed folder is reported with a warning, and the capacity check measures
+its current contents. Each disc's folder is taken as it is when you confirm its
+insertion prompt and must remain unchanged until that disc is burned; a change
+during that time still stops the burn. The manifest is not updated, so pass the
+option again when resuming with `--start`. Links and special files remain
+unsupported. The option has no effect on ISO sets.
+
+Files added after creation are not covered by the disc's SHA-512 checksums or
+PAR2 recovery data, and the raw README does not list them. Post-burn
+verification checks the data protected at creation, so changing or removing
+those files makes it fail. A raw disc without PAR2 (`-r 0` or `-r none`)
+requires a checksum for every payload file: added files make its verification
+fail, so burn such a disc with `--no-verify` and check the protected files
+yourself.
 
 ## Resume a set
 
