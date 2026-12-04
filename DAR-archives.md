@@ -113,8 +113,9 @@ isolated `Photos-gen1-catalog.*.dar` and SHA-512 sidecars. The isolated catalog
 also goes on disc 1. DAR's last slice contains the embedded master catalog.
 
 Keep all catalog slices and their sidecars in your regular backup. A catalog
-is useful for [incrementals](Incrementals-and-packing), but cannot replace the
-discs containing file data. Keep numbered disc folder/ISO names and the folder manifest intact for `burn`.
+is useful for [incrementals](Incrementals-and-packing) and lets a
+[partial set without disc 1](Restoring#restore-from-a-partial-set) restore
+the files on the supplied discs, but cannot replace the discs containing file data. Keep numbered disc folder/ISO names and the folder manifest intact for `burn`.
 
 Creation has no resume option. If it fails after preparing some folders/ISOs, do not
 assume the output is a complete set; inspect the failure and retry in a fresh

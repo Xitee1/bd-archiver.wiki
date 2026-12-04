@@ -177,9 +177,17 @@ workflow to a sufficiently large dedicated workdir and rerun; the program does
 not fall back automatically from an explicit tmpfs path. Budget restored output
 space as well. See [Storage and layout](Storage-and-layout).
 
+## Partial restore restores nothing
+
+Without disc 1, DAR needs the generation's catalog (`--catalog`) and the last
+disc of the set: disc 1 carries the archive header, the last disc the slice
+layout. Supply both, or start from disc 1. See
+[Restoring](Restoring#restore-from-a-partial-set).
+
 ## Old corruption report or damaged staged slice keeps reappearing
 
-A later clean extraction does not remove an earlier `corrupted-files.txt`.
+A later clean extraction does not remove an earlier `corrupted-files.txt`;
+it does remove `missing-files.txt` once everything has been restored.
 Existing staged slices are also reused, so replacing an ISO does not itself
 force a fresh copy. Compare the current run's diagnostics with the report's
 timestamp. A fresh output/workdir provides an independent retry without reusing

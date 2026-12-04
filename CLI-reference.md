@@ -124,7 +124,7 @@ for scope and scripting caveats. This command does not repair data.
 ## extract
 
 ```text
-bd-archive extract -o OUTPUT [-D DEVICE | -i PATH ...] [-w WORKDIR]
+bd-archive extract -o OUTPUT [-D DEVICE | -i PATH ...] [-w WORKDIR] [--catalog FILE ...]
 ```
 
 | Option | Default | Meaning |
@@ -133,9 +133,12 @@ bd-archive extract -o OUTPUT [-D DEVICE | -i PATH ...] [-w WORKDIR]
 | `-D`, `--device` | Auto-detect if no `-i` | Optical drive |
 | `-i`, `--input`, `--iso` | None | Disc folders, ISO files or create output directories; alternative to `-D` |
 | `-w`, `--workdir` | `<output>/.bd-archive-work/` | Temporary storage for all collected slices |
+| `--catalog` | None | Isolated catalog file(s) of the chain, one per generation; needed for a partial set without disc 1 |
 
 Restores DAR only. No `-n` is needed: chain identity comes from the archive
 filenames. There is no file-selection or generation-selection flag; provide
 the relevant discs/images. Detected unrepaired corruption returns 1 and produces
-`corrupted-files.txt` when the extraction loop completes.
-See [Restoring](Restoring).
+`corrupted-files.txt` when the extraction loop completes. Content missing
+because its discs were not supplied returns 1 and produces `missing-files.txt`.
+See [Restoring](Restoring) and its
+[partial set section](Restoring#restore-from-a-partial-set).

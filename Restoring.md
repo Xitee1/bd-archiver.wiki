@@ -62,7 +62,7 @@ a specific historical state, collect the full chain only through that generation
 The source directory's contents are restored under `-o`; DAR mode does not add
 the raw mode's extra source-folder wrapper.
 
-## Damage and partial sets
+## Damaged slices
 
 Staged slices are checked with SHA-512. On failure, the tool asks for the affected
 physical disc again, reopens the folder, or remounts the ISO. It fetches that slice's PAR2 files and
@@ -75,22 +75,62 @@ again from a disc that carries a copy; current sets put it on disc 1 only. The
 embedded master catalog is in the final DAR slice.
 
 For missing generations, the tool warns before extracting an incomplete chain.
-Missing slices are handled by DAR's sequential best-effort restore. The amount
-recoverable depends on which data and metadata survived; there is no guaranteed
-recovery percentage. Missing generations can mean missing file contents and
-unapplied deletions.
+Missing generations can mean missing file contents and unapplied deletions.
+
+## Restore from a partial set
+
+The full set is not required. Supply the discs you have; `extract` restores the
+files stored on them:
+
+```bash
+# Disc 5 and the last disc (11) of a set, with the catalog from the create output.
+bd-archive extract -o /data/photos-restored \
+  -i /data/photos-gen1/discs/disc_0005 /data/photos-gen1/discs/disc_0011 \
+  --catalog /data/photos-gen1/Photos-gen1-catalog.0001.dar
+
+# The same from physical discs: insert disc 5 and disc 11, then press e.
+bd-archive extract -o /data/photos-restored \
+  --catalog /data/photos-gen1/Photos-gen1-catalog.0001.dar
+```
+
+What can be restored depends on which discs of a generation are supplied. This
+follows from DAR's archive format:
+
+| Discs supplied | Result |
+| --- | --- |
+| Disc 1, optionally followed by further discs in order | Everything up to the first missing disc; no catalog needed |
+| Any subset that includes the last disc, plus the catalog | Every file stored completely on the supplied discs |
+| No disc 1 and no last disc | Nothing; disc 1 carries the archive header and the last disc the slice layout |
+
+The isolated catalog is on disc 1. `create` also writes it to its output
+directory as `<name>-gen<N>-catalog.0001.dar`; keep that small file in your
+regular backup. Without disc 1, pass it with `--catalog`, one file per
+generation. A catalog of another chain is refused.
+
+Before restoring a generation with missing discs, `extract` names the missing
+slices and asks for confirmation. DAR runs without a terminal, so it skips
+missing slices unattended instead of waiting for a disc.
+
+Afterwards `<output>/missing-files.txt` lists the content that was not restored,
+and the exit code is `1`. Empty placeholder files that DAR leaves for unread
+files are removed, so a partial restore does not look complete. A listed file
+that still exists in the output was cut off at a disc boundary; treat it as
+unusable. Rerun `extract` into the same output directory with the missing discs
+to fill the gaps; a run that restores everything removes `missing-files.txt`.
 
 ## Understand the result
 
 | Result | What to do |
 | --- | --- |
-| Exit `0` | No corruption was reported by this run; inspect the restored files and check that the supplied set was complete |
+| Exit `0` | No corruption or missing content was reported by this run; inspect the restored files and check that all generations were supplied |
 | Exit `1` with `corrupted-files.txt` | Inspect the report of bad-CRC files and/or unrepaired slices; the output contains best-effort restored data |
-| Exit `1` with a tool/mount/dependency error | Read the diagnostic; extraction may have stopped before producing a corruption report |
+| Exit `1` with `missing-files.txt` | Content of the collected generations whose discs were not supplied; rerun with those discs |
+| Exit `1` with a tool/mount/dependency error | Read the diagnostic; extraction may have stopped before producing a report |
 | Exit `130` | The operation was cancelled through the top-level Ctrl+C/EOF handler |
 
-The report lists detected corruption, not an inventory of everything absent
-from an incomplete set. A zero exit code does not prove completeness.
+Both reports cover only the collected generations. A generation that was not
+supplied at all appears in neither, so a zero exit code does not prove that the
+chain is complete.
 
 ## Repeat or resume a restore
 
@@ -110,7 +150,8 @@ completed best-effort restore that reports corruption. Earlier fatal failures
 may leave it in place. A custom `-w` workdir is retained. An old
 `corrupted-files.txt` is not automatically removed by a later clean run; inspect
 its timestamp and the current run's output, or use a fresh target to avoid
-confusing old and new results.
+confusing old and new results. `missing-files.txt` is removed by a later run
+that restores everything.
 
 ## RAM staging
 
