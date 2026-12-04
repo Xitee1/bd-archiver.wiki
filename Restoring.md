@@ -100,7 +100,8 @@ follows from DAR's archive format:
 | --- | --- |
 | Disc 1, optionally followed by further discs in order | Everything up to the first missing disc; no catalog needed |
 | Any subset that includes the last disc | Every file stored completely on the supplied discs, read through a catalog (see below) |
-| Discs with a gap but without the last disc | Nothing; the last disc carries the slice layout |
+| Disc 1 and further discs with a gap, without the last disc | Everything up to the first missing disc |
+| Neither disc 1 nor the last disc | Nothing; the last disc carries the slice layout |
 
 The isolated catalog is on disc 1. `create` also writes it to its output
 directory as `<name>-gen<N>-catalog.0001.dar`; keep that small file in your
@@ -109,9 +110,11 @@ generation. A catalog of another chain is refused.
 
 Without an isolated catalog, `extract` uses the catalog at the end of the
 archive. With many files it starts on an earlier disc than the last one; if a
-disc holding part of it is missing, nothing can be restored that way. When
-disc 1 is present, `extract` then falls back to restoring everything up to the
-first missing disc.
+disc holding part of it is missing, nothing can be restored that way.
+
+Whenever DAR cannot open the archive for a partial set (the last disc or part
+of the catalog is missing) and disc 1 is present, `extract` falls back to
+restoring everything up to the first missing disc.
 
 Before restoring a generation with missing discs, `extract` names the missing
 slices and asks for confirmation. DAR runs without a terminal, so it skips
