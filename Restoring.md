@@ -99,13 +99,19 @@ follows from DAR's archive format:
 | Discs supplied | Result |
 | --- | --- |
 | Disc 1, optionally followed by further discs in order | Everything up to the first missing disc; no catalog needed |
-| Any subset that includes the last disc, plus the catalog | Every file stored completely on the supplied discs |
-| No disc 1 and no last disc | Nothing; disc 1 carries the archive header and the last disc the slice layout |
+| Any subset that includes the last disc | Every file stored completely on the supplied discs, read through a catalog (see below) |
+| Discs with a gap but without the last disc | Nothing; the last disc carries the slice layout |
 
 The isolated catalog is on disc 1. `create` also writes it to its output
 directory as `<name>-gen<N>-catalog.0001.dar`; keep that small file in your
 regular backup. Without disc 1, pass it with `--catalog`, one file per
 generation. A catalog of another chain is refused.
+
+Without an isolated catalog, `extract` uses the catalog at the end of the
+archive. With many files it starts on an earlier disc than the last one; if a
+disc holding part of it is missing, nothing can be restored that way. When
+disc 1 is present, `extract` then falls back to restoring everything up to the
+first missing disc.
 
 Before restoring a generation with missing discs, `extract` names the missing
 slices and asks for confirmation. DAR runs without a terminal, so it skips
@@ -127,6 +133,10 @@ to fill the gaps; a run that restores everything removes `missing-files.txt`.
 | Exit `1` with `missing-files.txt` | Content of the collected generations whose discs were not supplied; rerun with those discs |
 | Exit `1` with a tool/mount/dependency error | Read the diagnostic; extraction may have stopped before producing a report |
 | Exit `130` | The operation was cancelled through the top-level Ctrl+C/EOF handler |
+
+If the archive itself restored a file named `corrupted-files.txt` or
+`missing-files.txt`, that file stays unchanged and the report is written as
+`corrupted-files.bd-archive.txt` or `missing-files.bd-archive.txt` instead.
 
 Both reports cover only the collected generations. A generation that was not
 supplied at all appears in neither, so a zero exit code does not prove that the

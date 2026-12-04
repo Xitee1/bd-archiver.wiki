@@ -179,10 +179,10 @@ space as well. See [Storage and layout](Storage-and-layout).
 
 ## Partial restore restores nothing
 
-Without disc 1, DAR needs the generation's catalog (`--catalog`) and the last
-disc of the set: disc 1 carries the archive header, the last disc the slice
-layout. Supply both, or start from disc 1. See
-[Restoring](Restoring#restore-from-a-partial-set).
+Without disc 1, DAR needs the last disc of the set, which carries the slice
+layout, and a complete catalog: the isolated catalog via `--catalog`, or every
+disc holding part of the catalog at the end of the archive. Supply them, or
+start from disc 1. See [Restoring](Restoring#restore-from-a-partial-set).
 
 ## Old corruption report or damaged staged slice keeps reappearing
 

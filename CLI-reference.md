@@ -133,7 +133,7 @@ bd-archive extract -o OUTPUT [-D DEVICE | -i PATH ...] [-w WORKDIR] [--catalog F
 | `-D`, `--device` | Auto-detect if no `-i` | Optical drive |
 | `-i`, `--input`, `--iso` | None | Disc folders, ISO files or create output directories; alternative to `-D` |
 | `-w`, `--workdir` | `<output>/.bd-archive-work/` | Temporary storage for all collected slices |
-| `--catalog` | None | Isolated catalog file(s) of the chain, one per generation; needed for a partial set without disc 1 |
+| `--catalog` | None | Isolated catalog file(s) of the chain, one per generation; used for a partial set without disc 1 instead of the catalog at the end of the archive |
 
 Restores DAR only. No `-n` is needed: chain identity comes from the archive
 filenames. There is no file-selection or generation-selection flag; provide
