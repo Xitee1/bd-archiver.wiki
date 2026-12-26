@@ -199,6 +199,26 @@ loaded into mkisofs or other executed child programs. No kernel, udev or global
 loader configuration is changed. See [Installation](Installation) for build
 requirements and [Troubleshooting](Troubleshooting) for activation failures.
 
+## First use of a BD-RE
+
+When `burn` or either `create` mode detects a blank, unformatted BD-RE in the
+selected drive, it asks before formatting it.
+
+```text
+This BD-RE is unformatted. Format it now? (Y/n):
+```
+
+Press Enter or answer `y` to continue. bd-archive rechecks that the disc is
+still a blank, unformatted BD-RE, shows formatting progress, then reads the
+new capacity and continues the command. Answer `n` to cancel before creating
+or burning anything. A BD-R or an already formatted or written BD-RE never
+triggers this question.
+
+`burn --skip-fit-check` skips the size comparisons below. It still checks
+whether the disc needs formatting. `create -y` also asks separately before
+formatting. With `create -b BYTES`, creation uses the supplied capacity and
+does not access a drive.
+
 ## Capacity checks
 
 growisofs fills the last write block with zero bytes, for both folders and

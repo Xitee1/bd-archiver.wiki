@@ -27,7 +27,7 @@ offers to remove their units from the source (default: no).
 | `-b`, `--bytes` | Detected from disc | Manual capacity in bytes; no drive needed |
 | `-r`, `--redundancy` | `5` | Whole percentage `0`–`100` of the data, or a fixed size per disc (`500M`, `2G`); `0` or `none` disables PAR2. The rest of the disc stays free |
 | `--fill-recovery` | Off | Also fill each disc's remaining free space with PAR2 data; skipped on a disc where it adds less than 0.5% of its data. `-r 0 --fill-recovery` uses only the free space; not allowed with `-r none` |
-| `-y`, `--yes` | Off | Skip the confirmation before creation. Raw mode still asks for the plan and discs if there is a choice, and never removes archived units from the source |
+| `-y`, `--yes` | Off | Skip the confirmation before creation. Both modes still ask before [formatting a new BD-RE](Burning#first-use-of-a-bd-re). Raw mode still asks for the plan and discs if there is a choice, and never removes archived units from the source |
 | `-h`, `--help` | — | Show mode-grouped help |
 
 Names are 1–27 ASCII characters: start with a letter or digit, then use letters,
@@ -103,7 +103,7 @@ bd-archive burn -i PROJECT [options]
 | `--start` | `1` | First disc number to burn; must be within the disc set |
 | `--no-verify` | Off | Skip post-burn verification |
 | `--no-close-tray` | Off | Do not close the burner's tray after burning, so the disc can be moved to another drive for verification |
-| `--skip-fit-check` | Off | Disable both too-small and oversized-media checks |
+| `--skip-fit-check` | Off | Disable both too-small and oversized-media checks. The [BD-RE formatting prompt](Burning#first-use-of-a-bd-re) still applies |
 | `--accept-folder-changes` | Off | Burn disc folders with their current contents, even if files were added, changed or removed after creation; no effect on ISO sets |
 
 `burn` has no `--workdir`. `--no-close-tray` is rejected together with

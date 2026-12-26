@@ -13,6 +13,10 @@ Insert a blank disc for capacity detection, then prepare the disc files:
 bd-archive create -s /data/photos -n Photos -o /data/archive
 ```
 
+For a blank, unformatted BD-RE, `create` first asks whether to
+[format the disc](Burning#first-use-of-a-bd-re). Enter formats it and continues.
+Answer `n` to cancel.
+
 The preview shows the source and three plans, each with the disc's data,
 recovery data and estimated size, followed by the disc layout. If the source needs
 several discs, `create` asks which of them to build; Enter builds the first one.

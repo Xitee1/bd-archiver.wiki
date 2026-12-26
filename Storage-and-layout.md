@@ -83,6 +83,10 @@ The detector reads positive `Free Blocks`, falling back to `Track Size`, and
 multiplies the reported count by 2048. Disc marketing capacity in GB and displayed
 GiB are different units; pass a byte count to `-b`.
 
+For a blank, unformatted BD-RE, `create` and `burn` offer to
+[format the disc](Burning#first-use-of-a-bd-re) and use the writable capacity
+read afterwards. The unformatted size listed by the drive can be larger.
+
 DAR sizing subtracts a 1 MiB end margin, estimated catalog size and a 4 MiB
 PAR2/miscellaneous allowance, then accounts for recovery percentage and rounds
 slices down to whole MiB. That allowance is retained even with recovery disabled.

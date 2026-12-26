@@ -59,6 +59,7 @@ content dates without changing media files or filesystem timestamps.
 | `create` / `create -m raw` | `mkisofs`; `par2` unless `-r 0`; `exiftool` with `--order-by content-date`; `dvd+rw-mediainfo` unless `-b` is given |
 | `create -m dar` | `dar`, `mkisofs`, `dvd+rw-mediainfo`; `par2` unless `-r 0` |
 | DAR creation with `--pack-with` | The above plus `udisksctl` only for ISO input; folders need no mounting tool |
+| First use of a blank, unformatted BD-RE in `create` or `burn` | `dvd+rw-format` (provided by `dvd+rw-tools` alongside `dvd+rw-mediainfo`) only if you agree to format the disc |
 | `burn` | `growisofs`, `dvd+rw-mediainfo`; `mkisofs` for folder input |
 | `verify` directory | None |
 | `verify` ISO | `udisksctl` |

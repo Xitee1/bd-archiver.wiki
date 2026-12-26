@@ -18,6 +18,11 @@ device as a positional target instead. If several drives exist, choose the one
 holding the disc. For creation without media or a drive, specify `-b BYTES`.
 An unreadable/blank disc cannot be verified as an archive.
 
+For a blank, unformatted BD-RE, `create` and `burn` ask whether to
+[format it](Burning#first-use-of-a-bd-re). Keep the disc in the selected drive
+while answering. If formatting fails or the drive still reports no writable
+capacity, the command stops, even with `burn --skip-fit-check`.
+
 ## Raw data does not fit
 
 Raw `create` plans the source across discs, so a large source simply needs
