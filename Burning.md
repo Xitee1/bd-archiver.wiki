@@ -4,16 +4,16 @@
 run and verifies each finished disc. It works for both raw and DAR archives.
 
 ```bash
-bd-archive burn -i /data/photos-gen1 -D /dev/sr0 -S 4
+bd-archive burn -i /data/archive/discs_2026-10-11_1530 -D /dev/sr0 -S 4
 ```
 
-`-i` is the **create output directory**: a raw disc's `disc/` folder with
-`manifest.json` beside it, a DAR set's `discs/`, or `images/`. Do not pass an
-individual folder/ISO or the container directory itself. Keep the names `disc`,
-or `disc_0001`, `disc_0002`, etc. (or `.iso`), unchanged. Folder output requires
-its `manifest.json`; incomplete sets and output with both folders and ISOs are
-refused. Existing ISO sets need no manifest. `burn` treats a raw `disc/` folder
-like `disc_0001`.
+`-i` is the **folder of one create run**, `discs_<date>_<time>`; `create` prints
+the complete command at the end. Do not pass an individual disc folder/ISO or
+the output directory above. Keep the names `disc_0001`, `disc_0002`, etc.
+(or `.iso`) unchanged. Folder output requires its `manifest.json`; incomplete
+sets and folders with both disc folders and ISOs are refused. ISO sets can be
+burned without a manifest. `discs/` and `images/` folders of older versions work
+the same way; a single raw `disc/` folder of an older version is not supported.
 
 `-D` is optional with drive auto-detection. `-S 4` requests a 4× speed; omitting
 it leaves speed selection to the drive/tool. Actual speed depends on hardware
@@ -30,6 +30,28 @@ enable appending, and `--start` resumes a disc set, not a session on a burned di
 DAR `--pack-with` combines unburned contents before a new single-session burn.
 See [Multisession support and research](Multisession) for the reasons, filesystem
 findings and alternatives considered.
+
+## Labels
+
+`create --label` sets the volume labels, see
+[Label the discs](Raw-data-discs#label-the-discs). Before each disc, the prompt
+shows the label it gets, so you can write it on the right disc:
+
+```text
+Insert blank disc 2/3 (BD_0124)  —  Device: /dev/sr0
+```
+
+To burn copies with other labels, for example to give them away, pass `--label`
+to `burn`:
+
+```bash
+bd-archive burn -i /data/archive/discs_2026-10-11_1530 --label 'Holiday_{1}'
+```
+
+This applies to that run only; the prepared discs keep the labels from `create`.
+The number in braces always belongs to disc 1 of the set: with `--start 3`,
+disc 3 gets `Holiday_3`. Labels of ISO images are part of the image, so `--label`
+is rejected for them.
 
 ## What happens for each disc
 
@@ -56,7 +78,9 @@ has no hard timeout. Once the disc is ready, mounting is retried for up to
 ## Verify in another drive
 
 The burned disc is recognized by its volume label in whichever drive it is
-loaded, regardless of how many drives are connected. You can therefore move it
+loaded, regardless of how many drives are connected. Raw discs of a set share
+one label unless `--label` counts; then an older disc with the same label can be
+mistaken for the burned one, so give the discs of a set distinct labels. You can therefore move it
 to another drive for verification and insert the next blank disc into the burner
 meanwhile. The next insert-disc prompt is still for the burner; if the blank disc
 is already inserted, confirm the prompt.
@@ -77,7 +101,7 @@ A tray-load burner closes its tray after burning, which would pull the disc back
 in. To move discs from such a burner, add `--no-close-tray`:
 
 ```bash
-bd-archive burn -i /data/photos-gen1 -D /dev/sr0 --no-close-tray
+bd-archive burn -i /data/archive/discs_2026-10-11_1530 -D /dev/sr0 --no-close-tray
 ```
 
 Slim drives cannot close their tray, so the option makes no difference there.
@@ -118,7 +142,7 @@ example a NAS with hard disks, or a disk that is busy with other work during
 the burn:
 
 ```bash
-bd-archive burn -i /data/photos-gen1 --buffer 1G
+bd-archive burn -i /data/archive/discs_2026-10-11_1530 --buffer 1G
 ```
 
 `SIZE` is a whole number of MiB, or a size with an `M` or `G` suffix (MiB or
@@ -156,7 +180,7 @@ of **180 seconds**. This applies to both folder streams and existing ISOs.
 To request a different minimum:
 
 ```bash
-bd-archive burn -i /data/photos-gen1 --write-timeout 900
+bd-archive burn -i /data/archive/discs_2026-10-11_1530 --write-timeout 900
 ```
 
 The range is 1–86400 seconds. Longer timeouts already requested by growisofs
@@ -183,12 +207,13 @@ ISOs. The capacity gate includes this padding: required bytes are
 needs no extra block. For example, 34,816 image bytes require 65,536 writable
 bytes; 65,535 available bytes are refused before burning.
 
-For sets with more than one image, a medium more than 5% larger than the set's
-largest padded write size is also rejected to avoid wasting a larger media
-class. A partly filled last image still uses the largest image as its comparison
-point.
+For sets with more than one disc, a medium more than 5% larger than the disc
+capacity the set was planned for is also rejected to avoid wasting a larger media
+class. `manifest.json` records that capacity, so partly filled discs are accepted
+on the planned media. Sets without a recorded capacity use their largest padded
+write size as the comparison point.
 
-Single-image sets allow unused capacity. `--skip-fit-check` disables **both**
+Single-disc sets allow unused capacity. `--skip-fit-check` disables **both**
 checks. If capacity cannot be detected, folder burning stops unless you
 explicitly use `--skip-fit-check`. The legacy ISO path still warns and proceeds
 without a fit check in that case.
@@ -211,7 +236,7 @@ manifest. To burn deliberate changes, such as files added to use free space on
 a disc, pass `--accept-folder-changes`:
 
 ```bash
-bd-archive burn -i /data/photos-gen1 --accept-folder-changes
+bd-archive burn -i /data/archive/discs_2026-10-11_1530 --accept-folder-changes
 ```
 
 Each changed folder is reported with a warning, and the capacity check measures
@@ -234,12 +259,13 @@ yourself.
 After three discs have finished successfully, continue with disc 4:
 
 ```bash
-bd-archive burn -i /data/photos-gen1 --start 4
+bd-archive burn -i /data/archive/discs_2026-10-11_1530 --start 4
 ```
 
 `--start` counts prepared discs starting at 1. It is not an automatic burn-history lookup.
-Keep the complete folder/image set in place so numbering and capacity-class detection
-remain consistent. The tool prints resume hints when interrupted.
+Keep the complete folder/image set in place so numbering remains consistent. The
+tool prints the command for resuming when interrupted, including `--label`. To
+burn a single disc again, start at it and cancel at the next insert-disc prompt.
 
 For a planned break, let the current disc finish burning and verifying, then
 cancel at the next insert-disc prompt. During the actual burn, the first Ctrl+C
@@ -263,8 +289,8 @@ Keep prepared folders/images until burning and verification are complete and you
 your restore workflow. Keep DAR catalogs and checksum sidecars in your regular
 backup for future incrementals.
 
-The final message states that the burned files remain in the input directory.
-Burning never deletes disc folders, images or catalogs. Review the output's
-contents before removing anything yourself; it can also hold local DAR catalogs.
+The final message states that the burned files remain in the folder of that run.
+Burning never deletes disc folders, images or catalogs. To free the space, remove
+that `discs_...` folder yourself; local DAR catalogs are beside it and stay.
 
 See also: [Verification](Verification) · [Troubleshooting](Troubleshooting)

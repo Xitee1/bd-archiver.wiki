@@ -25,8 +25,8 @@ the new source can be recorded as deleted.
 
 DAR stores new/changed file data and records changes to the archive state. The
 new generation gets its own disc folders (or optional images) and catalog. To make generation 3, reference
-the generation 2 catalog and use a new output directory. Burn each generation
-with its usual `burn -i` command.
+the generation 2 catalog. All generations can share one output directory. Burn
+each generation with its usual `burn -i` command.
 
 The name embedded in the base catalog filename must match `-n`, or creation
 refuses to proceed. The new generation number is the base generation plus one.
@@ -75,18 +75,18 @@ disc and has **not** been burned. A new archive can share that space:
 ```bash
 bd-archive create -m dar -s /data/videos -n Videos \
   -o /data/videos-gen1 \
-  --pack-with /data/photos-gen1/discs/disc_0003
+  --pack-with /data/photos-gen1/discs_2026-10-11_1530/disc_0003
 ```
 
-An individual ISO such as `/data/photos-gen1/images/disc_0003.iso` also works.
-Pass the individual disc folder, not the entire create output directory.
+An individual ISO such as `disc_0003.iso` also works.
+Pass the individual disc folder, not the entire `discs_...` folder.
 ISOs are loop-mounted read-only for inspection and assembly; folders need no
 mount. Keep a packed source folder unchanged throughout creation.
 
-The old archive files share the new `discs/disc_0001/` (or, with `--iso`,
-`images/disc_0001.iso`) with the new archive's first slice. That slice gets a
+The old archive files share the new `disc_0001/` (or, with `--iso`,
+`disc_0001.iso`) with the new archive's first slice. That slice gets a
 smaller capacity budget; later slices use the normal budget. The combined disc's
-label ends with `+`.
+default label ends with `+`.
 
 The input must contain DAR slices, leave room for a new slice plus metadata,
 and not contain the exact name/generation being created. This prepares a new

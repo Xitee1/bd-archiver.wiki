@@ -1,13 +1,13 @@
 # Planning raw discs
 
-Raw `create` builds one disc per run. Before that, it plans the complete source
-across discs, shows three alternative plans and lets you choose which units go
-onto **this** disc. The remaining units stay in the source for later runs. See
+Raw `create` plans the complete source across discs, shows three alternative
+plans and lets you choose a plan and the discs to create. The remaining units
+stay in the source for later runs. See
 [Raw data discs](Raw-data-discs) for the overall workflow, recovery options and
 how the disc folder is built.
 
 ```bash
-bd-archive create -s /data/incoming -n Streams-2026-10 -o /data/streams-2026-10 \
+bd-archive create -s /data/incoming -n Streams-2026-10 -o /data/archive \
   --group-by depth:2 --order-by content-date --max-free 5 -b 25025314816
 ```
 
@@ -48,8 +48,8 @@ services, or change application metadata.
 
 ## Choose the order
 
-`--order-by` decides the order in which units fill the discs. Disc 1 of a plan,
-the disc this run creates, receives the first units in this order. A plan may
+`--order-by` decides the order in which units fill the discs. Disc 1 of a plan
+receives the first units in this order. A plan may
 depart from it to save a disc; the preview's `Order consistency` line reports
 how closely it follows the order.
 
@@ -69,7 +69,7 @@ large files in one folder still yield a single date.
 `Order consistency` is a percentage: 100% fills the discs strictly in order;
 lower values mean more units out of order or larger departures, measured in
 positions for `name` and in time for the date orders. With `content-date`, a
-`Files with metadata` line counts the files on this disc whose date came from
+`Files with metadata` line counts the files on disc 1 whose date came from
 content metadata, so unrecognized metadata shows up as a low count.
 
 ## Content dates (`--order-by content-date`)
@@ -105,7 +105,7 @@ candidate or modification time. Explicit offsets are normalized to UTC; values
 without an offset are interpreted as UTC. Preview dates are displayed in UTC.
 Existing filesystem timestamps and embedded metadata are never rewritten.
 
-After a plan is selected, the preview shows the date range of the disc. Ranges
+Each plan shows the date range of its disc 1. Ranges
 cover recognized image/video/audio files within each unit, using their resolved
 dates (including modification-time fallbacks); units without recognized media
 use all their files. The planner compares **unit medians**, not every
@@ -126,39 +126,61 @@ The preview always shows the same three plans, one block per strategy:
 | 2 | `balanced` | Fills discs in order and backfills remaining gaps with later units that fit |
 | 3 | `ordered` | Never reorders: a new disc starts as soon as the next unit does not fit |
 
-Each plan covers the whole source; this run creates its first disc, the one
-holding the earliest unit in fill order. Each block lists:
+Each plan covers the whole source. Its block describes disc 1, the one holding the
+earliest unit in fill order, which is created unless you select others:
 
 | Line | Meaning |
 | --- | --- |
 | `Method` | How the strategy fills the discs, as in the table above |
-| `Units` | Units on this disc |
-| `Data` | Data of the units on this disc |
+| `Units` | Units on disc 1 |
+| `Data` | Data of the units on disc 1 |
 | `Name range` / `Date range` | First and last unit by name, or the media date range (UTC) |
-| `Files with metadata` | With `content-date` only: files on this disc dated from metadata |
-| `Free (unused)` | Data budget left on this disc before `--fill-recovery` |
+| `Files with metadata` | With `content-date` only: files on disc 1 dated from metadata |
+| `Free (unused)` | Space left on disc 1 before `--fill-recovery` |
 | `Recovery (fixed)` | Recovery data from `-r`, with its share of the disc's data |
 | `Recovery (fill)` | With `--fill-recovery` only: recovery data added from the free space, or `skipped` below 0.5% of the disc's data |
 | `Recovery (total)` | With `--fill-recovery` only: fixed and filled recovery data together |
 | `Estimated disc` | Write size of the finished disc, including recovery data and the 1-MiB end margin |
-| `Remaining` | Data that stays in the source after this disc |
+| `Remaining` | Data beyond disc 1 |
 | `Further discs` | Further discs of the plan, plus units deferred by `--max-free` |
 | `Order consistency` | How closely the whole plan follows the fill order |
 
 The recovery lines are measured with the same sparse stand-ins and the same
 rule that creation uses, so they show the recovery data creation writes.
 
-Because every run plans the source again, later runs usually continue the same
-plan, but new or removed files can change it. A plan may fall back to a more
+Every run plans the source again. An unchanged source with the same options gives
+the same plan; new or removed files can change it. A plan may fall back to a more
 ordered packing when that needs no extra disc, so `efficient` never uses more
 discs than `balanced`, and `balanced` never more than `ordered`; plans can
 therefore be identical. Enter selects the first available plan. The prompt is
-skipped when the first discs of the available plans are identical or only one
-strategy produced a plan; a `Selected plan N` header names a chosen plan, and an
-`Automatically selected plan` header states why no choice was needed. With `-y`,
-the most ordered available plan is selected without a prompt.
+skipped when the available plans are identical or only one strategy produced a
+plan; a `Selected plan N` header names a chosen plan, and an `Automatically
+selected plan` header states why no choice was needed. `-y` does not answer it.
 
-The preview then shows the volume label and disc layout of the selected plan.
+If the plan has several discs, the next prompt asks which ones to create, see
+[Raw data discs](Raw-data-discs#workflow). The preview then shows the volume
+labels and disc layout.
+
+## List all discs (`--show-all-discs`)
+
+`--show-all-discs` adds every disc to each plan block, before you choose a plan:
+
+```text
+[INFO]      Disc 1: 2 units, 40.8 GiB data, 3.8 GiB free, 5.8 GiB (14.35%) recovery
+[INFO]        2026-08-07    22.5 GiB  channel-a/first-video
+[INFO]        2026-10-18    18.3 GiB  channel-b/second-video
+[INFO]      Disc 2: ...
+```
+
+- `data` is the size of the units, `free` the space left before `--fill-recovery`.
+- `recovery` is the total recovery data the disc will hold; it is omitted without
+  recovery.
+- Units are listed with their date (UTC), size and path.
+- Units deferred by `--max-free` follow as `Deferred`.
+- A plan with the same discs as an earlier one shows `Same discs as plan N`.
+
+The listing is only a more detailed preview: the prompts and the created discs are
+the same as without it. Answer `q` or `n` to create nothing.
 
 ## Defer the last units (`--max-free`)
 
@@ -174,7 +196,7 @@ every disc of a plan is filled:
 ```
 
 Percentages may be 0–100, and decimal values such as `1.5G` are accepted. The
-limit applies to every disc of a plan, including the disc this run creates.
+limit applies to every disc of a plan.
 Minimum recovery, attachments, checksums, filesystem overhead and safety
 reservations are excluded from the data budget it applies to. Each strategy
 keeps the longest prefix whose plan meets the limit; a strategy without such a

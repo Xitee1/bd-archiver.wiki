@@ -1,15 +1,16 @@
 # Raw data discs
 
-Raw mode puts original files on one disc, with checksums and optional PAR2
+Raw mode puts original files on data discs, with checksums and optional PAR2
 recovery in a hidden folder beside them. Files are directly readable, without
-DAR or an extraction step. One `create` run builds exactly one disc.
+DAR or an extraction step. Every disc is complete in itself.
 
 ```bash
-bd-archive create -s /data/incoming -n Photos-2026-10 -o /data/photos-2026-10
+bd-archive create -s /data/incoming -n Photos-2026-10 -o /data/archive
 ```
 
-`-m raw` is optional because raw is the default. `-n` is required: it becomes the
-volume label and the name of the folder that holds the files on the disc.
+`-m raw` is optional because raw is the default. `-n` is required: it is the name
+of the folder that holds the files on each disc and, without
+[`--label`](#label-the-discs), the volume label.
 
 Multisession is not supported and is not planned for the foreseeable future.
 You cannot add files to this disc after burning, even if it has unused space.
@@ -22,25 +23,70 @@ See [Multisession support and research](Multisession).
    (`--group-by`, default: each direct subfolder and each file directly in the source).
 2. It plans the source across discs in the chosen fill order (`--order-by`) and
    shows three plans: `efficient`, `balanced` and `ordered`. Each plan shows what
-   fits on **this** disc, its recovery data and estimated size, what remains and
-   how many further discs the rest needs.
-3. You select a plan and review the volume label and disc layout. Then answer
-   `Create this disc? (y/N)`.
-4. `create` builds the disc folder from the selected units, writes checksums,
+   fits on its first disc, the recovery data and estimated size, what remains and
+   how many further discs the rest needs. `--show-all-discs` lists all discs.
+3. You select a plan, unless all plans are identical.
+4. If the plan has several discs, you select which ones to create: `5`, `3,5` or
+   `1-20`. Enter creates disc 1.
+5. You review the volume labels and disc layout and answer `Create N discs? (y/N)`.
+6. For each disc, `create` builds the disc folder from its units, writes checksums,
    recovery data and the README, and checks the exact size.
-5. Finally it asks `Remove the N archived units from the source? (y/N)`.
+7. Finally it asks `Remove the N archived units from the source? (y/N)`.
    Answer `y` when you no longer need them in the source. With `N` (the default)
    the source stays unchanged, and the next run plans these units again.
 
-A small source that fits completely yields a disc with everything; answer `N`
-at the end to keep the source as it is. A larger collection is archived over
-several runs, one disc each: burn the disc, then run `create` again on the same
-source with a new output directory and name. The next run plans only what is
-still in the source, including files that arrived in the meantime. No plan,
-history or numbering is stored between runs.
+The discs are saved in a new folder `discs_<date>_<time>` in the output directory,
+which can hold any number of runs. Pass that folder to [`burn`](Burning).
+
+`-y` skips only the confirmation in step 5. The selections are still asked, and
+units are never removed from the source with `-y`. Without anyone to answer a
+selection, `create` stops and creates nothing.
+
+### One disc after the other
+
+Press Enter at the disc selection to create only disc 1, burn it and remove its
+units from the source. The next run plans what is still in the source, including
+files that arrived in the meantime.
+
+### Several discs at once
+
+Select all or some discs of the plan. To prepare a large collection in portions,
+for example discs `1-10` first and `11-20` later, keep the units in the source
+until all discs are burned: the same source and options always give the same plan.
+Once units are removed or added, the rest is planned again, and later discs can
+differ from an earlier listing. No plan or history is stored between runs.
+
+If a run stops early, finished discs are kept and can be burned; the unfinished
+one is removed and the source stays unchanged.
 
 See [Planning raw discs](Planning-raw-discs) for grouping, fill order, content
-dates, the three plans and `--max-free`.
+dates, the three plans, the disc listing and `--max-free`.
+
+## Label the discs
+
+The volume label is the disc name your computer shows. By default it is the name
+from `-n`, so all discs of a run share it. `--label` sets it separately, for
+example to your own running number, while `-n` keeps describing the contents:
+
+```bash
+bd-archive create -s /data/incoming -n Holiday-Videos -o /data/archive \
+  --label 'BD_{0123}'
+```
+
+A number in braces counts up from disc to disc and keeps its leading zeros:
+
+| Folder | Volume label | Folder on the disc |
+| --- | --- | --- |
+| `disc_0001` | `BD_0123` | `Holiday-Videos/` |
+| `disc_0002` | `BD_0124` | `Holiday-Videos/` |
+
+The braces can stand anywhere in the label, but only once. Without braces, all
+discs get the same label. Labels use the same characters as names and have at
+most 32 characters. bd-archive does not know which numbers you used before; the
+last lines of a run show the labels it assigned. DAR mode accepts `--label` too.
+
+`burn` shows the label before each disc and can replace the labels for a single
+run, for example for copies; see [Burning](Burning#labels).
 
 ## Choose recovery space
 
@@ -87,7 +133,7 @@ for how the tool chooses between these checks.
 that belongs on every disc:
 
 ```bash
-bd-archive create -s /data/incoming -n Photos-2026-10 -o /data/photos-2026-10 \
+bd-archive create -s /data/incoming -n Photos-2026-10 -o /data/archive \
   --attach /data/disc-info/Info.txt
 ```
 
@@ -101,8 +147,9 @@ names and `.bd-archive-raw-v2`. Symbolic links and special files are rejected.
 
 ## How the disc folder is built
 
-The selected units are brought into `disc/<name>/` in the output directory, keeping their
-paths relative to the source. For each file, `create` uses the cheapest method:
+The units of each disc are brought into `disc_NNNN/<name>/` in the folder of the run,
+keeping their paths relative to the source. For each file, `create` uses the
+cheapest method:
 
 1. **Reflink** (copy-on-write clone, for example on Btrfs or XFS): no extra space;
    later changes to either file stay independent.
@@ -115,16 +162,18 @@ paths relative to the source. For each file, `create` uses the cheapest method:
 Attachments use a reflink or a verified copy, never a hardlink, so editing an
 attachment later does not change a finished disc folder. Before the first file
 is created, the destination is checked for enough space for files that may need
-a copy. Each run reports the logical bytes reflinked, hardlinked and copied;
-these are not physical SSD write counters. Permissions and modification times
+a copy. At the start of each disc, `Transfer method` names the method in use, so
+you can cancel with Ctrl+C before a long copy. Afterwards the logical bytes
+reflinked, hardlinked and copied are reported; these are not physical SSD write
+counters. Permissions and modification times
 are preserved. With `--iso`, the disc tree is built in the workdir, the ISO is
 written from it, and the tree is removed afterwards.
 
 The source is never changed before the final question. If creation fails or is
-cancelled before the disc is ready, `create` removes everything it created under
-the output; hardlinked disc files are only additional names of the source files.
-An abrupt process or power loss can leave a partial output behind; `create`
-then refuses that output directory until you remove it.
+cancelled, `create` removes the unfinished disc and keeps the finished ones;
+hardlinked disc files are only additional names of the source files.
+An abrupt process or power loss can leave a partial disc folder behind; `burn`
+then refuses the set until you remove that folder.
 
 After a hardlinked disc is created and you keep the source (`N`), disc folder
 and source share their files. Editing such a source file in place also changes
@@ -140,10 +189,10 @@ changed. Emptied grouping folders are removed as well, never the source itself.
 ## What fits and what is supported
 
 The payload, attachments, checksums, recovery data, README and filesystem
-overhead must all fit on **one disc**. Plans are measured with `mkisofs
+overhead of a disc must all fit on it. Plans are measured with `mkisofs
 -print-size` using sparse stand-ins, without reading file contents. Creation
 checks the exact filesystem size again after recovery generation and after
-preparing the final folder, before `manifest.json` next to `disc/` marks it ready
+preparing the final folder, before `manifest.json` next to it marks it ready
 for burning. With `--iso`, the completed ISO is checked again before
 publication. Capacity checks include growisofs's zero padding to a full 32-KiB
 write block.
@@ -164,7 +213,7 @@ payload inside the source.
 Compression, incrementals, packing, compression previews and automatic deferral
 by fill level require `-m dar`. Raw mode accepts `-c none`, but rejects
 `--level` even with `-c none`. The raw planning options `--group-by`,
-`--order-by`, `--max-free` and `--attach` require raw mode.
+`--order-by`, `--max-free`, `--attach` and `--show-all-discs` require raw mode.
 
 ## Read, verify and repair
 
@@ -179,7 +228,7 @@ managers often hide names starting with a dot.
 Verify the prepared folder or the mounted disc root:
 
 ```bash
-bd-archive verify /data/photos-2026-10/disc
+bd-archive verify /data/archive/discs_2026-10-11_1530/disc_0001
 bd-archive verify /mnt/disc
 ```
 

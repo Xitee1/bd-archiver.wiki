@@ -10,11 +10,11 @@ bd-archive create -m dar -s /data/photos -n Photos -o /data/photos-gen1
 ```
 
 This creates generation 1. `create` scans the source, previews the estimated
-disc count and fill, then asks before building. Declining lets you adjust the
-command. `-y` skips this confirmation; `--sample` still performs sample
+disc count and fill, then asks `Create N discs? (y/N)` with the estimated count.
+Declining lets you adjust the command. `-y` skips this confirmation; `--sample` still performs sample
 compression before the preview.
 
-Use a fresh output directory and a dedicated workdir. Keep both outside the
+Use a dedicated workdir. Keep it and the output directory outside the
 source and keep the source stable. Raw mode enforces path separation; DAR mode
 does not provide the same overlap/source-change guards.
 
@@ -42,7 +42,7 @@ bd-archive create -m dar -s /data/photos -n Photos \
   -o /data/photos-gen1 -c none
 ```
 
-These are alternatives, not commands to run successively into the same output.
+These are alternatives: the second run would refuse to overwrite the catalog of the first.
 DAR's documented levels are 1–22 for zstd and 1–9 for the other algorithms,
 with a default of 9. The CLI forwards `--level` to DAR; it does not validate the
 range itself. A level is ignored when DAR mode uses `-c none`.
@@ -106,10 +106,10 @@ fail its final fit check. See [Storage and layout](Storage-and-layout).
 
 ## What creation leaves behind
 
-The default output contains `discs/disc_0001/`, `discs/disc_0002/`, etc.,
-with an off-disc `discs/manifest.json` used by `burn`. Add `--iso` to write
-`images/disc_0001.iso`, `images/disc_0002.iso`, etc. instead. Both formats include an
-isolated `Photos-gen1-catalog.*.dar` and SHA-512 sidecars. The isolated catalog
+Each run writes a folder `discs_<date>_<time>` with `disc_0001/`, `disc_0002/`,
+etc., and an off-disc `manifest.json` used by `burn`. Add `--iso` to write
+`disc_0001.iso`, `disc_0002.iso`, etc. instead. Beside that folder, both formats
+leave an isolated `Photos-gen1-catalog.*.dar` and SHA-512 sidecars. The isolated catalog
 also goes on disc 1. DAR's last slice contains the embedded master catalog.
 
 Keep all catalog slices and their sidecars in your regular backup. A catalog
@@ -118,9 +118,9 @@ is useful for [incrementals](Incrementals-and-packing) and lets a
 the files on the supplied discs, but cannot replace the discs containing file data. Keep numbered disc folder/ISO names and the folder manifest intact for `burn`.
 
 Creation has no resume option. If it fails after preparing some folders/ISOs, do not
-assume the output is a complete set; inspect the failure and retry in a fresh
-output/workdir. An incomplete folder set has no valid manifest and `burn`
-refuses it. Only proceed to [Burning](Burning) after creation succeeds.
+assume the `discs_...` folder is a complete set; inspect the failure, remove the
+leftovers in the workdir and retry. An incomplete folder set has no valid manifest
+and `burn` refuses it. Only proceed to [Burning](Burning) after creation succeeds.
 
 ## Archive names
 
@@ -131,5 +131,9 @@ or end with `-gen` followed by digits. These rules also apply to raw mode.
 For incrementals, keep exactly the same name for every generation. Use different
 names for unrelated chains, and do not rename DAR files to change identity.
 Long names can be shortened in volume labels while staying intact in filenames.
+
+`--label` replaces the default volume labels, for example `--label 'BD_{0123}'` for
+your own running number; see [Label the discs](Raw-data-discs#label-the-discs).
+Restoring does not depend on the labels.
 
 Next: [Incrementals and packing](Incrementals-and-packing) · [Restoring](Restoring)

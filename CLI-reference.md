@@ -10,23 +10,24 @@ bd-archive create -s SOURCE -n NAME -o OUTPUT [options]
 ```
 
 Prepares disc folders and shows a preview before confirmation. Raw mode is the
-default: it plans the source across discs, builds one disc from the selected
-units and finally offers to remove them from the source (default: no).
+default: it plans the source across discs, builds the discs you select and finally
+offers to remove their units from the source (default: no).
 
 | Option | Default | Meaning |
 | --- | --- | --- |
-| `-s`, `--source` | Required | Source directory, including subdirectories; raw mode archives whole units from it on one disc |
-| `-n`, `--name` | Required | Archive name; see rules below. Raw mode uses it as volume label and as the folder holding the files on the disc |
+| `-s`, `--source` | Required | Source directory, including subdirectories; raw mode archives whole units from it on the selected discs |
+| `-n`, `--name` | Required | Archive name; see rules below. Names the folder holding the files on the disc |
+| `--label` | Raw: `NAME`; DAR: `NAME_G<generation>_<disc>` | Volume label, up to 32 characters. A number in braces counts up from disc to disc: `'BD_{0123}'`. See [Label the discs](Raw-data-discs#label-the-discs) |
 | `--description` | Empty | Optional free-text description in each generated README (RAW and DAR) |
-| `-o`, `--output` | Required | Persistent output; raw writes `disc/` and `manifest.json`, DAR writes folders into `discs/` |
-| `--iso` | Off | Write ISO images under `images/` instead of disc folders |
+| `-o`, `--output` | Required | Persistent output; each run saves its discs in a new folder `discs_<date>_<time>` |
+| `--iso` | Off | Write ISO images instead of disc folders |
 | `-m`, `--mode` | `raw` | `raw` or `dar` |
 | `-w`, `--workdir` | `<output>/.bd-archive-work/` | Dedicated temporary storage |
 | `-D`, `--device` | Auto-detect | Drive for capacity detection |
 | `-b`, `--bytes` | Detected from disc | Manual capacity in bytes; no drive needed |
 | `-r`, `--redundancy` | `5` | Whole percentage `0`–`100` of the data, or a fixed size per disc (`500M`, `2G`); `0` or `none` disables PAR2. The rest of the disc stays free |
 | `--fill-recovery` | Off | Also fill each disc's remaining free space with PAR2 data; skipped on a disc where it adds less than 0.5% of its data. `-r 0 --fill-recovery` uses only the free space; not allowed with `-r none` |
-| `-y`, `--yes` | Off | Build after the preview without asking. Raw mode selects the most ordered plan and never removes archived units from the source |
+| `-y`, `--yes` | Off | Skip the confirmation before creation. Raw mode still asks for the plan and discs if there is a choice, and never removes archived units from the source |
 | `-h`, `--help` | — | Show mode-grouped help |
 
 Names are 1–27 ASCII characters: start with a letter or digit, then use letters,
@@ -60,6 +61,7 @@ copies and reflinks are allowed. DAR auto-deferred paths do not count.
 | `--order-by` | `name` | `name` (relative path), `mtime` (modification time) or `content-date` (metadata date via ExifTool; modification time without one) |
 | `--max-free` | Off; include all | Permit deferring the last units in fill order; limit the unused data budget on every disc of a plan with `5` (percent), `500M` or `2G` (decimal units) |
 | `--attach PATH` | None | Add a file or folder outside the source to the disc root; never removed from its location; repeatable |
+| `--show-all-discs` | Off | List every disc of each plan with its units, sizes, dates, free space and recovery data before the plan is selected |
 
 These options require raw mode. See [Raw data discs](Raw-data-discs) for the
 workflow and [Planning raw discs](Planning-raw-discs) for grouping, order and plans.
@@ -87,12 +89,13 @@ See [Raw data discs](Raw-data-discs), [DAR archives](DAR-archives) and
 ## burn
 
 ```text
-bd-archive burn -i OUTPUT [options]
+bd-archive burn -i PROJECT [options]
 ```
 
 | Option | Default | Meaning |
 | --- | --- | --- |
-| `-i`, `--input` | Required | Create output directory containing `disc/`, `discs/` or `images/disc_*.iso` |
+| `-i`, `--input` | Required | Folder of one create run, `discs_<date>_<time>` |
+| `--label` | Labels from `create` | Volume labels for this run only, for example for copies. The number in braces belongs to disc 1 of the set, also with `--start`. Not possible for ISO images |
 | `-D`, `--device` | Auto-detect | Burner device |
 | `-S`, `--speed` | Drive/tool maximum | Requested speed multiplier, such as `4` |
 | `--write-timeout SECONDS` | `180` | Minimum timeout per drive write command; integer 1–86400; longer existing timeouts are preserved |
@@ -131,7 +134,7 @@ bd-archive extract -o OUTPUT [-D DEVICE | -i PATH ...] [-w WORKDIR] [--catalog F
 | --- | --- | --- |
 | `-o`, `--output` | Required | Empty directory or a previous restore of this chain |
 | `-D`, `--device` | Auto-detect if no `-i` | Optical drive |
-| `-i`, `--input`, `--iso` | None | Disc folders, ISO files or create output directories; alternative to `-D` |
+| `-i`, `--input`, `--iso` | None | Disc folders, ISO files or `discs_<date>_<time>` folders of create runs; alternative to `-D` |
 | `-w`, `--workdir` | `<output>/.bd-archive-work/` | Temporary storage for all collected slices |
 | `--catalog` | None | Isolated catalog file(s) of the chain, one per generation; used for a partial set without disc 1 instead of the catalog at the end of the archive |
 

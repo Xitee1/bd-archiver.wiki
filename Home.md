@@ -10,7 +10,7 @@ images instead. The raw/DAR archive format choice is independent of this output 
 | | Raw data disc | DAR archive |
 | --- | --- | --- |
 | Best for | Files you want to open directly, such as photos, music or videos | Larger backups and incremental archive chains |
-| Disc count | One per `create`; larger collections are planned and archived over several runs | One or more |
+| Disc count | One or more; larger collections are planned across discs, and each run builds the discs you select | One or more |
 | Compression | None | zstd by default; other algorithms or none |
 | Recovery default | 5% PAR2; `--fill-recovery` fills free space | 5% PAR2 per slice; `--fill-recovery` fills free space |
 | Access | Open or copy the archive folder from the disc | Restore with `bd-archive extract` |
@@ -39,7 +39,7 @@ the distinction from DAR incrementals and packing.
 
 | Task | Guide |
 | --- | --- |
-| Choose which units of a larger collection go onto the next raw disc | [Planning raw discs](Planning-raw-discs) |
+| Plan a larger collection across raw discs and choose which to create | [Planning raw discs](Planning-raw-discs) |
 | Add changed files to an existing DAR archive | [Incrementals and packing](Incrementals-and-packing) |
 | Burn prepared folders/images or resume a disc set | [Burning](Burning) |
 | Check a disc, ISO or copied disc directory | [Verification](Verification) |
@@ -52,7 +52,7 @@ the distinction from DAR incrementals and packing.
 
 ## A few terms
 
-- **Disc folder:** the files for one disc, prepared as `disc/` (raw) or under `discs/disc_NNNN/` (DAR).
+- **Disc folder:** the files for one disc, prepared as `disc_NNNN/` in the `discs_<date>_<time>` folder of a create run.
 - **ISO image:** the file that will be written to a disc.
 - **Slice:** one numbered piece of a DAR archive, sized for a disc together with its metadata and recovery data.
 - **Catalog:** DAR's index of an archive. An isolated catalog is saved separately for future incrementals and recovery; it does not contain the archived file contents.

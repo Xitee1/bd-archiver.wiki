@@ -8,9 +8,9 @@ output; `-w` selects working storage. By default, work lives under
 
 | Operation | Persistent output | Temporary storage |
 | --- | --- | --- |
-| Raw folder creation | One disc folder: reflinks or hardlinks need no second payload allocation on the source filesystem; other files need space for verified copies; plus attachments, recovery and metadata | Sparse filesystem/recovery stand-ins for planning |
+| Raw folder creation | One folder per selected disc: reflinks or hardlinks need no second payload allocation on the source filesystem; other files need space for verified copies; plus attachments, recovery and metadata | Sparse filesystem/recovery stand-ins for planning |
 | DAR folder creation | All disc folders, burn manifest, isolated catalog and sidecars | All DAR slices and recovery are created before folder assembly |
-| Raw `--iso` | One ISO containing payload, recovery and metadata | The disc tree (reflinks, hardlinks or copies) plus recovery and metadata, removed after the ISO is written |
+| Raw `--iso` | One ISO per selected disc, containing payload, recovery and metadata | One disc tree at a time (reflinks, hardlinks or copies) plus recovery and metadata, removed after its ISO is written |
 | DAR `--iso` | All ISOs, catalog and sidecars | All slices/recovery plus one ISO under construction during assembly |
 | DAR restoration | Restored files and chain marker; corruption report if needed | All collected slices/catalogs; PAR2 fetched for damaged slices |
 
@@ -65,6 +65,7 @@ use swap; `-o` still determines where final disc folders, ISOs or restored files
 
 Use a dedicated workdir per operation, not a folder containing unrelated data.
 DAR creation owns `<workdir>/tmp/` and removes that tree after successful creation.
+It refuses to start while files of an interrupted run remain there.
 Raw creation uses a uniquely named temporary subdirectory for `--iso` and
 otherwise needs no workdir.
 
@@ -93,8 +94,8 @@ for burning. It reads directory/file metadata without writing the ISO payload.
 Optional ISO output is checked by its actual file size as well. All final
 capacity checks round image lengths up to full 32-KiB growisofs write blocks,
 including the zero padding at the end. Raw recovery planning includes this
-rounding before adding the 1 MiB safety margin. Burn checks and its media-class
-comparison use the padded length for both output formats. Image files and
+rounding before adding the 1 MiB safety margin. Burn checks use the padded length for both output formats; the media-class
+comparison uses the planned capacity recorded in the manifest. Image files and
 manifest `image_bytes` keep the actual filesystem length; existing manifests
 remain compatible and are remeasured before folder burning.
 
@@ -111,48 +112,49 @@ the inserted disc independently, subject to the exceptions on [Burning](Burning)
 
 ## Output on disk
 
-Default raw output:
+Every create run saves its discs in a new folder `discs_<date>_<time>` in the
+output directory, in raw and DAR mode alike. Runs never mix, so one output
+directory can hold several of them. `burn -i` and `extract -i` take the folder of
+one run.
 
 ```text
-photos-2026-10/
-├── manifest.json
-└── disc/
-    ├── Photos-2026-10/
-    ├── Info.txt
-    ├── README.txt
-    └── .bd-archive/
-        ├── checksums.sha512
-        ├── recovery.par2
-        ├── recovery.vol....par2
-        └── raw-v3
-```
-
-Every raw run writes exactly one disc, so the disc folder is simply `disc/`,
-with its burn manifest beside it; choose a distinct output directory and `-n`
-per disc. With `--iso`, the raw image is `images/disc_0001.iso`.
-
-Default DAR output (two discs):
-
-```text
-photos-gen1/
-├── discs/
+archive/
+├── discs_2026-10-11_1530/                     raw, two discs
+│   ├── manifest.json
+│   ├── disc_0001/
+│   │   ├── Photos-2026-10/
+│   │   ├── Info.txt
+│   │   ├── README.txt
+│   │   └── .bd-archive/
+│   └── disc_0002/
+├── discs_2026-10-12_0900/                     DAR, two discs
 │   ├── manifest.json
 │   ├── disc_0001/Photos-gen1/...
 │   └── disc_0002/Photos-gen1/...
+├── discs_2026-10-13_1015/                     with --iso
+│   ├── manifest.json
+│   ├── disc_0001.iso
+│   └── disc_0002.iso
 ├── Photos-gen1-catalog.0001.dar
 └── Photos-gen1-catalog.0001.dar.sha512
 ```
 
-`discs/manifest.json` is published after the complete set is ready. It records
-consecutive folder names, volume labels, publisher, Rock Ridge setting, computed
-image sizes and a relative-path metadata inventory. It stays **outside** the
-contents burned to disc. Preserve it and the complete folder set for `burn`.
-Move/copy the whole output together, retaining file permissions and mtimes.
+The numbers of the disc folders count the discs of this run for burning. They
+are neither written to the discs nor the disc numbers of a raw plan: selecting
+discs 3 and 5 creates `disc_0001` and `disc_0002`.
 
-With `create --iso`, `images/disc_0001.iso`, `images/disc_0002.iso`, etc. replace
-the `discs/` tree; the catalogs stay beside `images/`. Existing ISO sets remain
-burnable without a manifest. Keep numbered names unchanged and keep every
-catalog slice and its checksum sidecar.
+`manifest.json` records the planned disc capacity and, for disc folders,
+consecutive folder names, volume labels, publisher, Rock Ridge setting, computed
+image sizes and a relative-path metadata inventory. DAR publishes it after the
+complete set is ready; raw mode updates it after every finished disc, so an
+interrupted run leaves a burnable set of the finished discs. It stays **outside**
+the contents burned to disc. Preserve it and the complete folder set for `burn`.
+Move/copy the whole folder together, retaining file permissions and mtimes.
+
+DAR catalogs stay beside the `discs_...` folders, because later incrementals
+need them after the discs were burned and removed. `create` refuses to overwrite
+an existing catalog. ISO sets remain burnable without a manifest. Keep numbered
+names unchanged and keep every catalog slice and its checksum sidecar.
 
 Folder output and ISO output have the same on-disc contents.
 
@@ -206,10 +208,11 @@ Later discs carry their corresponding slice, sidecar, recovery files and README.
 The isolated catalog goes on disc 1 only; the embedded master catalog is in the
 last data slice. In a one-disc archive, both copies are on the same disc.
 
-A packed disc contains a folder for each archive/generation. Labels look like
-`Photos_G01_0001`, with a trailing `+` on a packed disc. Labels fit the 32-byte
-ISO9660 limit, so the name portion may be shortened. DAR filenames keep the full
-name and determine chain/generation identity during restoration.
+A packed disc contains a folder for each archive/generation. Without `--label`,
+labels look like `Photos_G01_0001`, with a trailing `+` on a packed disc. Labels
+fit the 32-byte ISO9660 limit, so the name portion may be shortened. DAR filenames
+keep the full name and determine chain/generation identity during restoration,
+independently of the labels.
 
 Both modes use UDF + ISO9660 on disc; raw mode also enables Rock Ridge.
 Legacy flat DAR layouts and filenames without `-gen<N>` remain readable; the

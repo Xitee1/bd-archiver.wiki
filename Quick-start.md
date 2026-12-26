@@ -2,35 +2,36 @@
 
 [Install bd-archiver](Installation) first. The examples use `/data/photos` as
 source. Replace paths to match your system, keep the source unchanged during
-creation, and use a separate output directory for each create run.
+creation. Each create run saves its discs in a new `discs_<date>_<time>` folder
+in the output directory, so several runs can share one output.
 
-## One directly readable disc
+## Directly readable discs
 
 Insert a blank disc for capacity detection, then prepare the disc files:
 
 ```bash
-bd-archive create -s /data/photos -n Photos -o /data/photos-disc
+bd-archive create -s /data/photos -n Photos -o /data/archive
 ```
 
 The preview shows the source and three plans, each with the disc's data,
-recovery data and estimated size, followed by the disc layout. Confirm to start, or decline to adjust the options. Creation does not
-burn anything. The result is `/data/photos-disc/disc`. At the end,
-`create` asks whether to remove the archived files from the source; the default
-is no. If the source does not fit on one disc, the disc holds the first part and
-the rest stays in the source for the next run.
+recovery data and estimated size, followed by the disc layout. If the source needs
+several discs, `create` asks which of them to build; Enter builds the first one.
+Confirm to start, or decline to adjust the options. Creation does not burn
+anything. The result is a folder such as `/data/archive/discs_2026-10-11_1530`, named
+at the end together with the burn command. `create` then asks whether to remove
+the archived files from the source; the default is no.
 
-Check that disc folder before burning:
+Check the disc folder before burning:
 
 ```bash
-bd-archive verify /data/photos-disc/disc
+bd-archive verify /data/archive/discs_2026-10-11_1530/disc_0001
 ```
 
 Folder verification needs no loop mount. Add `--iso` to the create command if
-you prefer `/data/photos-disc/images/disc_0001.iso`; verifying that ISO uses
-udisks2. Burn either output format with:
+you prefer an image, `disc_0001.iso`; verifying that ISO uses udisks2. Burn either output format with:
 
 ```bash
-bd-archive burn -i /data/photos-disc
+bd-archive burn -i /data/archive/discs_2026-10-11_1530
 ```
 
 Follow the insert-disc prompt. After writing, the drive ejects/reloads the disc
@@ -38,7 +39,7 @@ and the tool verifies it. Close a tray manually if the drive cannot do so.
 
 The finished disc contains a `Photos/` folder (named after `-n`). Open or copy
 its files using your file manager. See [Raw data discs](Raw-data-discs) for
-larger collections, attachments, capacity limits and repair.
+larger collections, disc labels, attachments, capacity limits and repair.
 
 ## An archive across several discs
 
@@ -56,7 +57,8 @@ The initial disc-count preview assumes no size reduction unless you supply
 After creation succeeds, test a restore without burning:
 
 ```bash
-bd-archive extract -o /data/photos-test-restore -i /data/photos-gen1
+bd-archive extract -o /data/photos-test-restore \
+  -i /data/photos-gen1/discs_2026-10-11_1530
 ```
 
 Use a new, empty restore directory. This reads the generated disc folders (or optional ISOs), checks their
@@ -67,7 +69,7 @@ as well. Budget space for all staged slices plus restored data.
 Then burn:
 
 ```bash
-bd-archive burn -i /data/photos-gen1 -S 4
+bd-archive burn -i /data/photos-gen1/discs_2026-10-11_1530 -S 4
 ```
 
 Keep the local `Photos-gen1-catalog.*.dar` files and their checksum sidecars for

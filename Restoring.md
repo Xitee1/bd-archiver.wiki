@@ -12,18 +12,18 @@ paths are rejected before creating output or staging files.
 
 ```bash
 # All prepared discs from one create run.
-bd-archive extract -o /data/photos-restored -i /data/photos-gen1
+bd-archive extract -o /data/photos-restored -i /data/photos-gen1/discs_2026-10-11_1530
 
 # A full archive and its next generation.
 bd-archive extract -o /data/photos-restored \
-  -i /data/photos-gen1 /data/photos-gen2
+  -i /data/photos-gen1/discs_2026-10-11_1530 /data/photos-gen2/discs_2026-11-02_0915
 ```
 
 These are alternative examples; use a fresh target for an independent restore.
-`-i` / `--input` accepts individual DAR disc folders, ISO files, or create
-output directories. Sets expand to sorted `disc_NNNN/` folders under `discs/`,
-or `disc_*.iso` under `images/`. Both container directories can also be passed
-directly. Mixed folder/ISO sets in one directory are refused. Duplicate paths
+`-i` / `--input` accepts individual DAR disc folders, ISO files, or the
+`discs_<date>_<time>` folders of create runs. These expand to their sorted
+`disc_NNNN/` folders or `disc_*.iso` files, as do `discs/` and `images/` folders of
+older versions. Mixed folder/ISO sets in one directory are refused. Duplicate paths
 are removed. Supply `-i` once followed by all desired paths; `--iso` remains
 a compatible alias.
 
@@ -85,7 +85,8 @@ files stored on them:
 ```bash
 # Disc 5 and the last disc (11) of a set, with the catalog from the create output.
 bd-archive extract -o /data/photos-restored \
-  -i /data/photos-gen1/discs/disc_0005 /data/photos-gen1/discs/disc_0011 \
+  -i /data/photos-gen1/discs_2026-10-11_1530/disc_0005 \
+     /data/photos-gen1/discs_2026-10-11_1530/disc_0011 \
   --catalog /data/photos-gen1/Photos-gen1-catalog.0001.dar
 
 # The same from physical discs: insert disc 5 and disc 11, then press e.
@@ -170,7 +171,7 @@ that restores everything.
 
 ```bash
 bd-archive extract -o /data/photos-restored \
-  -i /data/photos-gen1 -w /dev/shm/photos-restore
+  -i /data/photos-gen1/discs_2026-10-11_1530 -w /dev/shm/photos-restore
 ```
 
 Use this only when tmpfs has room for the **entire collected slice set**, catalogs,

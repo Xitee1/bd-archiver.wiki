@@ -20,8 +20,8 @@ An unreadable/blank disc cannot be verified as an archive.
 
 ## Raw data does not fit
 
-Raw `create` plans the source across discs and builds one disc per run, so a
-large source simply needs several runs. Each unit must fit on a disc together
+Raw `create` plans the source across discs, so a large source simply needs
+several discs. Each unit must fit on a disc together
 with attachments, metadata and the `-r` recovery data (5% by default).
 If one does not, choose finer `--group-by` grouping, a smaller `-r`, larger
 media, or use `-m dar` to split the archive into slices. `-r 0` deliberately
@@ -34,8 +34,8 @@ limit. A DAR archive reduces those files to slices for recovery purposes.
 
 Use separate, non-overlapping source, output and workdir trees. Keep the
 selected files unchanged until creation finishes; a change detected while
-hashing, generating recovery or measuring the disc stops creation and removes
-its output. Unsupported links, special files and line-break filenames are
+hashing, generating recovery or measuring a disc stops creation and removes
+that disc; discs finished before it are kept. Unsupported links, special files and line-break filenames are
 rejected. Metadata-like names are allowed inside the source, but an attachment's
 name cannot collide with `-n` or the disc-root metadata.
 
@@ -56,19 +56,28 @@ independent copies if duplicate content on disc is intentional. Reflink copies
 are independent files and remain allowed. The program does not alter your source
 or silently convert hardlinks.
 
-## Output already contains discs or images
+## Output already contains a catalog or files of an earlier run
 
-Creation refuses an output with a non-empty `discs/`, an existing raw `disc/`
-or `manifest.json`, or existing `images/disc_*.iso`. Use a fresh output so old
-and new sets cannot be mixed. Creation has no resume option. Folder output
-without a valid manifest (`manifest.json` for a raw disc, `discs/manifest.json`
-for a DAR set) is incomplete and cannot be burned automatically.
+Every run writes to its own `discs_<date>_<time>` folder, so one output directory
+can hold several runs. DAR creation still refuses to overwrite an existing catalog
+of the same name and generation; use another output directory or `-n`. It also
+stops when the workdir holds files of an interrupted DAR run; remove them or use
+another `-w`. Two runs started within the same minute need different outputs.
+
+Creation has no resume option. A raw run that stops early keeps its finished
+discs ready for burning; create the remaining ones with a new run. A DAR folder
+set without a valid `manifest.json` is incomplete and cannot be burned.
+
+## No prepared discs found
+
+`burn -i` and `extract -i` take the `discs_<date>_<time>` folder of one run, not
+the output directory above it. `create` prints the path at the end.
 
 ## Prepared disc folder changed
 
-Keep the complete output together, preserving file names, permissions and mtimes
+Keep the complete `discs_...` folder together, preserving file names, permissions and mtimes
 when copying it. `burn` rejects added, removed, resized or retimestamped files,
-as well as links and special entries. Recreate changed sets in a fresh output,
+as well as links and special entries. Recreate changed sets,
 or burn deliberate changes with `--accept-folder-changes` (see
 [Burn changed disc folders](Burning#burn-changed-disc-folders)).
 These metadata checks do not detect every form of corruption; use `verify`
@@ -76,9 +85,9 @@ for integrity checks. Keep prepared files unchanged throughout burning.
 
 ## Disc is reported too large
 
-For multi-image sets, `burn` compares media capacity with the largest image and
-rejects more than 5% excess. Use the intended media class. `--skip-fit-check`
-overrides this but also disables the too-small check. Single-image sets permit
+For sets of several discs, `burn` compares media capacity with the capacity the
+set was planned for and rejects more than 5% excess. Use the intended media class. `--skip-fit-check`
+overrides this but also disables the too-small check. Single-disc sets permit
 unused space. See [Burning](Burning).
 
 ## Drive is busy or locked

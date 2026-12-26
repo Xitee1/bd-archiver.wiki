@@ -10,12 +10,12 @@ bd-archive verify
 # A specific drive, mounted/prepared disc root, or optional ISO image.
 bd-archive verify /dev/sr0
 bd-archive verify /mnt/disc
-bd-archive verify /data/photos-gen1/discs/disc_0001
-bd-archive verify /data/photos-gen1/images/disc_0001.iso
+bd-archive verify /data/archive/discs_2026-10-11_1530/disc_0001
+bd-archive verify /data/archive/discs_2026-10-11_1530/disc_0001.iso
 ```
 
 For a copied disc, pass the copied **disc root**, including checksums and
-recovery files. For an ISO, pass the image file; a create output directory is not
+recovery files. For an ISO, pass the image file; the `discs_...` folder of a create run is not
 expanded into its disc folders or images by `verify`. That expansion belongs to `extract -i`.
 
 ## How checks are selected
@@ -120,7 +120,7 @@ handler exits with 130; invalid CLI syntax uses argparse's exit code 2.
 For default folder output, this loop stops at the first non-OK result:
 
 ```bash
-for disc in /data/photos-gen1/discs/disc_*/; do
+for disc in /data/archive/discs_2026-10-11_1530/disc_*/; do
   bd-archive verify "$disc" || break
 done
 ```
@@ -128,7 +128,7 @@ done
 For optional ISO output:
 
 ```bash
-for iso in /data/photos-gen1/images/disc_*.iso; do
+for iso in /data/archive/discs_2026-10-11_1530/disc_*.iso; do
   bd-archive verify "$iso" || break
 done
 ```

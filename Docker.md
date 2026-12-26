@@ -62,7 +62,7 @@ docker run --rm -it \
 ```
 
 The capacity is an example; use a byte count suitable for your media. The
-result is a portable `discs/` tree (raw: `disc/` and `manifest.json`); add `--iso` to create images instead.
+result is a portable `discs_<date>_<time>` folder; add `--iso` to create images instead.
 Folder output can be verified, restored and burned on the host after creation
 in the container. For raw mode, see the next section.
 
@@ -72,7 +72,7 @@ with another UID also requires any relevant drive/mount permissions.
 
 ## Raw discs from an incoming collection
 
-Raw `create` asks interactively for the plan, the confirmation and whether to
+Raw `create` asks interactively for the plan, the discs, the confirmation and whether to
 remove the archived units from the source; run the container with `-it`. Mount a
 common parent for source and output: on the same host filesystem, `create`
 builds the disc from reflinks or hardlinks, while separate bind mounts can force
@@ -81,12 +81,12 @@ requires a writable source.
 
 ```bash
 docker run --rm -it -v /data:/data bd-archiver:local \
-  create -s /data/incoming -n Photos-2026-10 -o /data/out/photos-2026-10 \
+  create -s /data/incoming -n Photos-2026-10 -o /data/out \
   -b 25025314816 --max-free 5
 ```
 
-It does not need optical devices with `-b`. With `-y`, the most ordered plan is
-selected and the source is never changed. See [Raw data discs](Raw-data-discs)
+It does not need optical devices with `-b`. `-y` skips only the confirmation;
+the plan and disc selections still need `-it`. See [Raw data discs](Raw-data-discs)
 and [Planning raw discs](Planning-raw-discs).
 
 ## Drives and mounting
@@ -105,7 +105,7 @@ A broad-access example for a trusted local image is:
 ```bash
 docker run --rm -it --privileged --device=/dev/sr0 \
   -v /data/out:/output:ro \
-  bd-archiver:local burn -i /output -D /dev/sr0
+  bd-archiver:local burn -i /output/discs_2026-10-11_1530 -D /dev/sr0
 ```
 
 `--privileged` grants extensive host access. Use it only when that access is

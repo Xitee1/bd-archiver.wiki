@@ -62,12 +62,15 @@ fall back to `copy_with_progress`; storage, permission and I/O failures propagat
 Per-disc counters report logical bytes cloned, copied and moved. `--iso` retains
 the image assembly path; extraction's staging copy is unchanged.
 
-`archive/disc_folder.py` handles folder preparation, exact mkisofs sizing and
-the off-disc version-1 manifest. A complete manifest makes the set burnable;
-missing/invalid manifests and changed file metadata are rejected.
+`archive/disc_folder.py` handles folder preparation, exact mkisofs sizing,
+the dated project folder of each create run, and its off-disc version-1 manifest.
+The manifest makes a folder set burnable; missing/invalid manifests and changed
+file metadata are rejected. Raw creation replaces it atomically after every disc.
+`archive/labels.py` parses `--label` patterns.
 `archive/sizing.py:disc_write_bytes` converts filesystem/image lengths to full
 32-KiB growisofs write blocks. Creation and burn capacity gates, raw recovery
-planning and the burn media-class comparison use this padded length. The
+planning use this padded length; the burn media-class comparison uses the planned
+capacity from the manifest. The
 manifest keeps the unpadded image length. Boundary tests exercise both burn
 inputs, final raw/DAR ISO gates, folder preparation and recovery planning,
 including exact fits and failures caused only by the final partial block.
