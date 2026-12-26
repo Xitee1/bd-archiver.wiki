@@ -227,8 +227,13 @@ Afterwards `<output>/missing-files.txt` lists the content that was not restored,
 and the exit code is `1`. Empty placeholder files that DAR leaves for unread
 files are removed, so a partial restore does not look complete. A listed file
 that still exists in the output was cut off at a disc boundary; treat it as
-unusable. Rerun `extract` into the same output directory with the missing discs
-to fill the gaps; a run that restores everything removes `missing-files.txt`.
+unusable. Folders whose entry is on a missing disc are restored with their
+permissions and times, but without extended attributes, ACLs and chattr flags;
+`missing-files.txt` lists them in a section of their own.
+
+A second run into the same output directory needs all discs, including those
+already used; otherwise files restored by the first run can be removed. A run that
+restores everything removes `missing-files.txt`.
 
 ## Understand the result
 
@@ -236,7 +241,7 @@ to fill the gaps; a run that restores everything removes `missing-files.txt`.
 | --- | --- |
 | Exit `0` | No corruption or missing content was reported by this run; inspect the restored files and check that all generations were supplied |
 | Exit `1` with `corrupted-files.txt` | Inspect the report of bad-CRC files and/or unrepaired slices; the output contains best-effort restored data |
-| Exit `1` with `missing-files.txt` | Content of the collected generations whose discs were not supplied; rerun with those discs |
+| Exit `1` with `missing-files.txt` | Content of the collected generations whose discs were not supplied; rerun with all discs, including those already used |
 | Exit `1` with a tool/mount/dependency error | Read the diagnostic; extraction may have stopped before producing a report |
 | Exit `130` | The operation was cancelled through the top-level Ctrl+C/EOF handler |
 
