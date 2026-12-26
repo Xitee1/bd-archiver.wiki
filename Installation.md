@@ -59,15 +59,16 @@ content dates without changing media files or filesystem timestamps.
 | `create` / `create -m raw` | `mkisofs`; `par2` unless `-r 0`; `exiftool` with `--order-by content-date`; `dvd+rw-mediainfo` unless `-b` is given |
 | `create -m dar` | `dar`, `mkisofs`, `dvd+rw-mediainfo`; `par2` unless `-r 0` |
 | DAR creation with `--pack-with` | The above plus `udisksctl` only for ISO input; folders need no mounting tool |
-| `burn` | `growisofs`, `dvd+rw-mediainfo`; `mkisofs` for folder input; post-burn verification also needs `par2` if the disc has PAR2 |
-| `verify` directory | `par2` only when PAR2 indices are present; SHA-512 verification runs in Python |
-| `verify` ISO | The above plus `udisksctl` |
-| `extract` | `dar`, `par2`; also `udisksctl` when `-i` includes ISO files |
+| `burn` | `growisofs`, `dvd+rw-mediainfo`; `mkisofs` for folder input |
+| `verify` directory | None |
+| `verify` ISO | `udisksctl` |
+| `extract`, DAR | `dar`, `par2`; also `udisksctl` when `-i` includes ISO files |
+| `extract`, raw | `par2` only to repair damage; also `udisksctl` when `-i` includes ISO files |
 
 Two implementation details matter for minimal setups: DAR creation still checks
-for `dvd+rw-mediainfo` even with `-b`, and `extract` always checks for `par2`,
-even for an archive created with `-r 0`. `dar` is unnecessary for raw creation,
-burning and verification.
+for `dvd+rw-mediainfo` even with `-b`, and `extract` always checks for `par2`
+with DAR archives, even those created with `-r 0`. `dar` is unnecessary for raw
+discs, burning and verification.
 
 `udisksctl` needs a running udisks2 service, D-Bus and permission under the host's
 Polkit policy. Having the binary installed alone is not sufficient in a minimal

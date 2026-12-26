@@ -248,8 +248,8 @@ unsupported. The option has no effect on ISO sets.
 
 Files added after creation are not covered by the disc's SHA-512 checksums or
 PAR2 recovery data, and the raw README does not list them. Post-burn
-verification checks the data protected at creation, so changing or removing
-those files makes it fail. A raw disc without PAR2 (`-r 0` or `-r none`)
+verification checks the data protected at creation, so changed or removed
+files are reported as damage. A raw disc without PAR2 (`-r 0` or `-r none`)
 requires a checksum for every payload file: added files make its verification
 fail, so burn such a disc with `--no-verify` and check the protected files
 yourself.
@@ -274,14 +274,29 @@ unusable disc. Outside the burn, Ctrl+C cancels normally.
 
 ## Verification failures
 
-A freshly burned disc must verify as OK. Repairable damage is still a failed
-post-burn check: cancel the retry loop with `q` and burn that image on fresh
-media using `--start N`. Reinsert and retry first if mounting or loading was the
-problem.
+If the check after burning finds damage that the disc's recovery data can repair,
+`burn` shows its extent and asks what to do with the disc:
 
-`--no-verify` skips the check entirely; it is not an option to accept a known
-repairable disc as verified. Verification needs `par2` when recovery indices
-are present, or uses Python SHA-512 when they are absent.
+```text
+[WARN]  1 damaged spot (512.0 KiB unreadable), repair possible
+[INFO]  Recovery blocks needed: 2 of 78 (3%)
+Keep this disc? (k = keep, r = retry verification, q = cancel):
+```
+
+- `k` keeps the disc and continues as after a passed verification. The final
+  summary names every disc kept with damage.
+- `r` checks the disc again. Clean or reinsert it first if dirt or loading may be the cause.
+- `q` stops. Burn the disc again on fresh media with `--start N`.
+
+There is no default; an empty answer asks again. The damage already uses the
+shown share of the recovery data, which is then missing for later aging or
+scratches. Keep a disc only if enough recovery blocks remain.
+
+Damage that cannot be repaired is a failed burn: reinsert and retry if mounting
+or loading was the problem, otherwise cancel with `q` and burn that disc again
+on fresh media.
+
+`--no-verify` skips the check entirely. Verification needs no external tools.
 
 ## After burning
 

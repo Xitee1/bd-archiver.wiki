@@ -27,18 +27,18 @@ is not payload. Older raw discs are recognized by `recovery.par2` or
 layout; no marker is required for them. Root verification files take precedence
 over metadata-like names inside the payload folder.
 
-PAR2 is preferred when present. It checks the data described by its index and
-the recovery packets, without a second full SHA-512 read. A PAR2 failure does
-not fall back to SHA-512 to hide damaged recovery information.
+PAR2 is preferred when present. bd-archive compares the data with the block
+checksums stored in the PAR2 files and checks every recovery block, without a
+second full SHA-512 read. This needs no `par2` program. A PAR2 failure does not
+fall back to SHA-512 to hide damaged recovery information.
 
-PAR2 verification hashes one file at a time (`-T1`) to avoid competing reads
-and repeated seeks on optical drives. This also applies to post-burn checks
-and verification of folders and ISO images. Files are processed individually;
-this does not guarantee strictly increasing physical sector order.
+Files are read once and one after another in name order, to avoid competing
+reads and repeated seeks on optical drives. This also applies to post-burn
+checks and verification of folders and ISO images.
 
-During the PAR2 source-file scan, one live line shows the aggregate scan
-percentage, the estimated average throughput, the remaining scan time and the
-file currently being read, for example:
+One live line each shows the progress of loading the recovery data and of
+scanning the files: percentage, average throughput, remaining time and the file
+currently being read, for example:
 
 ```text
 Scanning: 17.6%  |  34.2 MiB/s  |  ETA 19m08s  |  disc_0001/channels/UC0s46sfQ…/tPbN5XSTOjs.mkv
@@ -55,19 +55,35 @@ path relative to the disc root:
 Scanning: 94.9%  |  24.6 MiB/s  |  ETA 1m36s  |  photos/2024/IMG_0004.jpg
 ```
 
-PAR2's own summary (`Repair is required.`, block counts) and the final result
-line still follow the scan. The file name is shortened in the middle to fit the
-terminal width; PAR2 itself already shortens names longer than 56 characters.
+The file name is shortened in the middle to fit the terminal width. Terminals
+update in place; redirected logs update at most every five seconds, plus
+completion, list problem files the same way and do not show the file being read.
+The ETA covers the current scan and changes with the drive speed.
 
-These estimates use PAR2's reported data size, aggregate scan percentage and
-elapsed source-scan time; they require no additional payload reads. The ETA
-covers the source scan, not recovery-packet loading or the entire verification
-command. Damaged/missing files or changing drive speed can affect accuracy.
-Estimates appear after measurable progress; separate extra-file scans show the
-live line without estimates. This display also applies to post-burn PAR2
-verification. Terminals update in place; redirected scan logs update at most
-every five seconds, plus completion, list problem files the same way and do not
-show the file being read. Repair output is unchanged.
+### Damaged and unreadable data
+
+A read error does not end the check of a file. Unreadable data counts as damaged
+at its position, and everything else is still read and checked. The result shows
+the number of separate damaged spots, how much of them could not be read, and how
+many of the readable recovery blocks a repair needs:
+
+```text
+[WARN]  1 damaged spot (512.0 KiB unreadable), repair possible
+[INFO]  Recovery blocks needed: 2 of 78 (3%)
+```
+
+Each recovery block rebuilds one damaged data block, wherever the damage is. The
+disc is repairable as long as no more blocks are needed than are available.
+Damage inside the recovery files reduces the available blocks. If only the
+recovery files are damaged, the message says that all files are intact; the
+result is still REPAIRABLE, because the disc is not.
+
+A drive may retry an unreadable place for seconds or minutes. bd-archive never
+requests the same place twice and skips 64 KiB at a time, the size of one
+Blu-ray error correction unit. In larger damaged areas the skipped length grows
+with a quarter of what the area already lost, so even a disc that is unreadable to
+its end needs only about 60 failing reads. A large damaged area is therefore
+reported up to a quarter larger than it is.
 
 Without PAR2:
 
@@ -107,7 +123,7 @@ use `verify` as well to inspect recovery data before burning.
 | Code | Meaning after an integrity check |
 | --- | --- |
 | `0` | OK: checked data is intact |
-| `1` | REPAIRABLE: PAR2 reports damage that can be repaired |
+| `1` | REPAIRABLE: damage that the disc's recovery data can repair |
 | `2` | BROKEN: damage cannot be repaired with available recovery, or verification is missing/invalid |
 
 Operational failures such as a nonexistent path, missing dependency or mount
@@ -137,4 +153,5 @@ ISO checks require working udisks2, D-Bus and mount permissions. Each image is
 loop-mounted read-only and detached afterwards. On a physical disc, the tool
 tries a normal mount, then udisks2 when available.
 
-For damage, follow [Raw disc repair](Raw-data-discs) or [DAR restoration](Restoring).
+For damage, copy the data with automatic repair: see [Restoring](Restoring) for
+raw discs and DAR archives.

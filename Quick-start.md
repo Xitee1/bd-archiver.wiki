@@ -97,8 +97,11 @@ bd-archive verify
 
 # Restore a DAR archive; follow the disc collection prompts.
 bd-archive extract -o /data/photos-restored
+
+# Copy a raw disc with automatic repair.
+bd-archive extract -o /data/photos-copy
 ```
 
-After the first disc, extraction polls for subsequent discs. Press **e** while
+After the first DAR disc, extraction polls for subsequent discs. Press **e** while
 waiting when you have supplied all discs and generations you want restored.
 See [Restoring](Restoring) before working with incomplete or damaged sets.

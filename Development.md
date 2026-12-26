@@ -89,8 +89,20 @@ independent copies/reflinks, empty files, filesystem identity, exclusion handlin
 and rejection before archive or recovery generation in both output formats.
 
 `archive.verify.verify_disc` is shared by standalone verification and the
-post-burn check. `extract` stages and verifies slices itself, fetching PAR2 only
-for failed slices before extracting generations in order.
+post-burn check. `archive/par2_check.py` parses the PAR2 files and compares block
+checksums itself, because `par2 verify` drops a whole file at its first read error.
+All its reads go through `archive/disc_reader.py`, which returns zeros for unreadable
+areas, records them and limits the number of failing reads. `par2` still creates
+recovery data and performs repairs. Tests in `tests/test_damage.py` simulate read
+errors by patching `os.pread`.
+
+`extract` stages and verifies DAR slices itself, fetching PAR2 only for failed
+slices before extracting generations in order. `commands/extract_raw.py` copies
+raw discs with the same reader and runs `par2 repair -B<output>` with the index
+on the disc. If the recovery files are unreadable in places, par2 gets a temporary copy
+with gaps, since it stops at read errors in its own files too. `Par2RepairProgress`
+in `ui/par2_progress.py` groups par2's output into the sections of `extract`; unknown
+lines pass through, and a failed run shows par2's complete output.
 
 ## Native write timeout helper
 
@@ -155,8 +167,8 @@ The most relevant implementation locations are:
 | Raw format | `archive/raw.py`, `commands/create_raw.py`, `tools/par2.py` |
 | DAR creation, incrementals, packing | `commands/create.py`, `archive/source_scan.py`, `tools/dar.py` |
 | Burning | `commands/burn.py`, `tools/growisofs.py`, `archive/disc.py` |
-| Integrity scope | `archive/verify.py`, `archive/checksums.py`, `commands/verify.py` |
-| Restore and staging | `commands/extract.py`, `tools/dar.py` |
+| Integrity scope | `archive/verify.py`, `archive/par2_check.py`, `archive/disc_reader.py`, `archive/checksums.py`, `commands/verify.py` |
+| Restore and staging | `commands/extract.py`, `commands/extract_raw.py`, `tools/dar.py` |
 | Capacity and layout | `archive/disc_folder.py`, `archive/sizing.py`, `tools/mediainfo.py`, `tools/mkisofs.py`, `constants.py` |
 | Installation and containers | `pyproject.toml`, `Dockerfile`, `.github/workflows/` |
 

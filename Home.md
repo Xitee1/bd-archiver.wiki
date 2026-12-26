@@ -13,7 +13,7 @@ images instead. The raw/DAR archive format choice is independent of this output 
 | Disc count | One or more; larger collections are planned across discs, and each run builds the discs you select | One or more |
 | Compression | None | zstd by default; other algorithms or none |
 | Recovery default | 5% PAR2; `--fill-recovery` fills free space | 5% PAR2 per slice; `--fill-recovery` fills free space |
-| Access | Open or copy the archive folder from the disc | Restore with `bd-archive extract` |
+| Access | Open the archive folder on the disc, or copy it with `bd-archive extract` and automatic repair | Restore with `bd-archive extract` |
 | Command | `create` or `create -m raw` | `create -m dar` |
 
 Both modes write SHA-512 checksums. PAR2 adds recovery information that can
@@ -43,7 +43,7 @@ the distinction from DAR incrementals and packing.
 | Add changed files to an existing DAR archive | [Incrementals and packing](Incrementals-and-packing) |
 | Burn prepared folders/images or resume a disc set | [Burning](Burning) |
 | Check a disc, ISO or copied disc directory | [Verification](Verification) |
-| Restore DAR data, including damaged or incomplete sets | [Restoring](Restoring) |
+| Restore DAR data or copy raw discs, including damaged discs and incomplete DAR sets | [Restoring](Restoring) |
 | Understand the multisession limitation and research | [Multisession](Multisession) |
 | Look up flags and defaults | [CLI reference](CLI-reference) |
 | Run in a container | [Docker](Docker) |

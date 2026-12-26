@@ -13,6 +13,7 @@ output; `-w` selects working storage. By default, work lives under
 | Raw `--iso` | One ISO per selected disc, containing payload, recovery and metadata | One disc tree at a time (reflinks, hardlinks or copies) plus recovery and metadata, removed after its ISO is written |
 | DAR `--iso` | All ISOs, catalog and sidecars | All slices/recovery plus one ISO under construction during assembly |
 | DAR restoration | Restored files and chain marker; corruption report if needed | All collected slices/catalogs; PAR2 fetched for damaged slices |
+| Raw disc copy | The files of the disc | For a repair: the size of the damaged files, plus the recovery data if it is partly unreadable |
 
 Default DAR creation moves generated slices and recovery files into disc folders
 on the same filesystem. This preserves their existing data blocks: no second
@@ -52,7 +53,7 @@ discs report `reflinked`, `copied` and `moved`. These are logical file sizes by
 transfer method, not measurements of SSD writes or physical space savings.
 Permissions and mtimes are preserved. Restore staging is unchanged.
 
-During extraction, all slices remain in staging while files are restored. Space
+During DAR extraction, all slices remain in staging while files are restored. Space
 must cover staged data plus the restored tree (including any larger intermediate
 generation state), repair files and overhead. A single-disc-sized workdir is
 insufficient for a multi-disc restore.

@@ -122,7 +122,8 @@ to use the auto-detected drive. There is no `-D` option for this command.
 
 Integrity results are 0 = OK, 1 = REPAIRABLE, 2 = BROKEN. Operational failures
 can also return 1; invalid syntax can return 2. Read [Verification](Verification)
-for scope and scripting caveats. This command does not repair data.
+for scope and scripting caveats. This command does not repair data; `extract`
+copies a damaged disc with automatic repair.
 
 ## extract
 
@@ -132,15 +133,18 @@ bd-archive extract -o OUTPUT [-D DEVICE | -i PATH ...] [-w WORKDIR] [--catalog F
 
 | Option | Default | Meaning |
 | --- | --- | --- |
-| `-o`, `--output` | Required | Empty directory or a previous restore of this chain |
+| `-o`, `--output` | Required | DAR: empty directory or a previous restore of this chain. Raw: may contain other files, which are never overwritten |
 | `-D`, `--device` | Auto-detect if no `-i` | Optical drive |
 | `-i`, `--input`, `--iso` | None | Disc folders, ISO files or `discs_<date>_<time>` folders of create runs; alternative to `-D` |
-| `-w`, `--workdir` | `<output>/.bd-archive-work/` | Temporary storage for all collected slices |
+| `-w`, `--workdir` | `<output>/.bd-archive-work/` | DAR only: temporary storage for all collected slices |
 | `--catalog` | None | Isolated catalog file(s) of the chain, one per generation; used for a partial set without disc 1 instead of the catalog at the end of the archive |
 
-Restores DAR only. No `-n` is needed: chain identity comes from the archive
-filenames. There is no file-selection or generation-selection flag; provide
-the relevant discs/images. Detected unrepaired corruption returns 1 and produces
+Restores DAR archives and copies [raw discs](Restoring#copy-raw-discs), detected
+automatically. There is no file-selection or generation-selection flag; provide
+the relevant discs/images. For raw discs, files that remain damaged are named and
+the command returns 1.
+
+For DAR, no `-n` is needed: chain identity comes from the archive filenames. Detected unrepaired corruption returns 1 and produces
 `corrupted-files.txt` when the extraction loop completes. Content missing
 because its discs were not supplied returns 1 and produces `missing-files.txt`.
 See [Restoring](Restoring) and its

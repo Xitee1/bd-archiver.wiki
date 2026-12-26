@@ -238,8 +238,23 @@ For a manual check of every manifest entry, run from the disc root:
 sha512sum -c .bd-archive/checksums.sha512
 ```
 
-To repair damage, copy the **whole disc**, including the hidden `.bd-archive/`
-folder, to a writable directory. Change into that copied disc root:
+`extract` copies a raw disc and repairs damage automatically:
+
+```bash
+# The disc in the auto-detected drive, or a prepared or mounted disc.
+bd-archive extract -o /data/photos-copy
+bd-archive extract -o /data/photos-copy -i /mnt/disc
+```
+
+It copies the archive folder and the attachments, without checksums, recovery
+data and the generated README. See [Restoring](Restoring#copy-raw-discs) for how
+damage is handled. The disc itself is never changed. Without recovery files,
+hashes can identify corruption but cannot reconstruct lost bytes.
+
+To repair by hand with `par2` instead, copy the **whole disc**, including the
+hidden `.bd-archive/` folder, to a writable directory and change into it. Copy
+programs usually stop at unreadable places, and `par2` drops a whole file at its
+first read error; `extract` handles both.
 
 ```bash
 cd /data/photos-disc-copy
@@ -248,11 +263,7 @@ par2 repair -B. .bd-archive/recovery.par2
 sha512sum -c .bd-archive/checksums.sha512
 ```
 
-Repair changes the writable copy; it cannot repair a read-only optical disc.
-Without recovery files, hashes can identify corruption but cannot reconstruct
-lost bytes.
-
-Older raw discs remain supported by `verify`:
+Older raw discs remain supported by `verify` and `extract`. For checks by hand:
 
 - Discs with the source folder, `checksums.sha512` and `recovery.par2` at the
   root: use `sha512sum -c checksums.sha512` and `par2 repair -B. recovery.par2`.

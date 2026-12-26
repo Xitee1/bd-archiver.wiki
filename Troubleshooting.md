@@ -163,12 +163,24 @@ error; see [Docker](Docker) for container limits.
 
 Read the message: 1 can mean PAR2-repairable damage **or** an operational failure
 such as a missing dependency or failed mount. Standalone verification does not
-repair anything. A new burn must be OK; repairable damage does not pass the
-post-burn check. See [Verification](Verification).
+repair anything; `extract` copies the disc with automatic repair. After a new
+burn, `burn` asks whether to keep a disc with repairable damage. See
+[Verification](Verification) and [Burning](Burning#verification-failures).
+
+## Verification or copying seems to hang at one file
+
+The drive is probably retrying an unreadable place, which can take minutes. A
+warning names the file as soon as the first place is given up. The scan then
+continues behind it and skips larger parts if the damaged area is large. See
+[Damaged and unreadable data](Verification#damaged-and-unreadable-data).
 
 ## Restore refuses the output directory
 
-Use an empty directory, or a previous restore of the same chain identified by
+Raw discs are only refused if one of their files already exists in the output; the
+message names it. Move that file or choose another directory. Discs created with the
+same `--attach` files each contain them, so copy such discs into separate directories.
+
+For DAR archives, use an empty directory, or a previous restore of the same chain identified by
 `.bd-archive-extract`. Restore overwrites existing files. Do not add a marker to
 bypass this check for unrelated data. The chain name must match the supplied
 archive. Use a fresh directory to restore a different chain or historical state.
